@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Hábitat ORION · Monitoreo gamificado de salud</title>
+<meta name="description" content="Demo estática de un sistema gamificado de monitoreo de salud estilo Sims 2: avatar animado, gauges por indicador y escenarios seleccionables." />
+<meta name="theme-color" content="#17416e" />
+<link rel="icon" href="assets/img/plumbob.svg" type="image/svg+xml" />
+<link rel="preload" as="image" href="assets/img/avatar-tired.webp" />
+<link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body data-mood="agotado" data-severity="4">
+
+<!-- ============ ESCENARIO DE FONDO ============ -->
+<div class="scene" aria-hidden="true">
+  <div class="scene__room"></div>
+  <div class="scene__glow"></div>
+  <div class="scene__vignette"></div>
+  <div class="scene__alarm"></div>
+  <div class="scene__grain"></div>
+</div>
+
+<!-- ============ BARRA SUPERIOR ============ -->
+<header class="topbar">
+  <div class="brand">
+    <span class="plumbob" id="brandPlumbob" aria-hidden="true"></span>
+    <div class="brand__text">
+      <strong>Hábitat ORION</strong>
+      <span>monitoreo gamificado de salud</span>
+    </div>
+  </div>
+
+  <div class="topstate">
+    <span class="topstate__emoji" id="topStateEmoji" aria-hidden="true">🌅</span>
+    <div class="topstate__text">
+      <span class="topstate__label">Escenario activo</span>
+      <strong id="topStateName">16 amaneceres</strong>
+    </div>
+    <span class="topstate__tag" id="topStateTag">PREDETERMINADO</span>
+    <span class="chip" id="topChip">Alerta</span>
+  </div>
+
+  <div class="topbar__meta">
+    <span class="demo-badge">DEMO · datos simulados</span>
+    <div class="clock">
+      <span class="clock__time" id="clockTime">00:00:00</span>
+      <span class="clock__day">DÍA 087 · ÓRBITA BAJA</span>
+    </div>
+    <button class="roundbtn" id="logButton" type="button" aria-label="Abrir bitácora">
+      <img src="assets/img/log-button.webp" alt="" />
+    </button>
+  </div>
+</header>
+
+<!-- ============ ESCENA / AVATAR ============ -->
+<main class="stage">
+  <button class="alertbtn" id="alertButton" type="button" aria-haspopup="dialog" aria-controls="statesModal">
+    <img class="alertbtn__img" src="assets/img/alert-button.webp" alt="" />
+    <span class="alertbtn__label">Cambiar estado</span>
+    <span class="alertbtn__hint">(!) · teclas 1-6</span>
+    <span class="alertbtn__badge" id="alertBadge" aria-hidden="true"></span>
+  </button>
+
+  <div class="stage__center">
+    <div class="avatar-wrap" id="avatarWrap" data-mood="agotado" data-intensity="high">
+      <div class="avatar" id="avatar" role="img" aria-label="Avatar animado del comandante: expresión de cansancio, bostezo y respiración pausada">
+        <img class="avatar__pose is-active" data-pose="calm" src="assets/img/avatar-calm.webp" alt="" aria-hidden="true" />
+        <img class="avatar__pose" data-pose="tired" src="assets/img/avatar-tired.webp" alt="" aria-hidden="true" />
+        <span class="avatar__sweat" aria-hidden="true">💧</span>
+        <span class="avatar__fever" aria-hidden="true"></span>
+      </div>
+
+      <div class="bubble" id="bubble" aria-hidden="true">
+        <span class="bubble__emoji" id="bubbleEmoji">🥱</span>
+        <span class="bubble__tail"></span>
+      </div>
+
+      <div class="floaters" id="floaters" aria-hidden="true"></div>
+
+      <div class="avatar__dais" aria-hidden="true"></div>
+      <div class="avatar__shadow" aria-hidden="true"></div>
+    </div>
+
+    <div class="nameplate">
+      <span class="nameplate__name">CMDR. A. VEGA</span>
+      <span class="nameplate__role" id="nameplateState">Agotado · déficit de sueño</span>
+    </div>
+  </div>
+
+  <aside class="notify" id="notify" aria-live="polite">
+    <span class="notify__info" aria-hidden="true">i</span>
+    <img class="notify__portrait" id="notifyPortrait" src="assets/img/avatar-tired-portrait.webp" alt="Retrato del comandante" />
+    <div class="notify__body">
+      <span class="notify__from" id="notifyIndicator">Sueño</span>
+      <p class="notify__text" id="notifyText">El descanso de anoche fue corto; ¿buscamos un hueco para recargar hoy?</p>
+      <button class="simbtn simbtn--ok" id="btnNotifyOk" type="button">OK</button>
+    </div>
+  </aside>
+</main>
+
+<!-- ============ HUD INFERIOR ============ -->
+<footer class="hud">
+  <section class="hud__panel" aria-label="Indicadores monitoreados">
+    <div class="hud__head">
+      <span class="hud__title">Estado fisiológico</span>
+      <span class="hud__sub">click en un indicador para ver el detalle y la acción recomendada</span>
+    </div>
+    <div class="gauges" id="gauges"></div>
+  </section>
+
+  <aside class="wellness" aria-label="Índice de bienestar">
+    <div class="wellness__head">
+      <span class="plumbob plumbob--big" id="plumbobWell" aria-hidden="true"></span>
+      <div class="wellness__scorewrap">
+        <span class="wellness__label">Índice de bienestar</span>
+        <span class="wellness__score"><strong id="scoreValue">58</strong><span>/100</span></span>
+      </div>
+    </div>
+    <div class="wellness__rows">
+      <div class="wellness__row"><span>Riesgo global</span><b class="chip chip--sm" id="globalChip">Alerta</b></div>
+      <div class="wellness__row wellness__row--wide"><span>Peor indicador</span><b id="worstText">Sueño · 5.3 h · 70%</b></div>
+      <div class="wellness__row"><span>Racha de cuidado</span><b id="streakValue">2 días</b></div>
+    </div>
+  </aside>
+</footer>
+
+<!-- ============ MODAL: SELECTOR DE ESTADOS ============ -->
+<div class="modal" id="statesModal" hidden>
+  <div class="modal__backdrop"></div>
+  <div class="modal__panel modal__panel--wide" role="dialog" aria-modal="true" aria-labelledby="statesTitle">
+    <header class="panel__title">
+      <h2 id="statesTitle">Elegí el estado del hábitat</h2>
+      <button class="panel__x" type="button" data-close aria-label="Cerrar">✕</button>
+    </header>
+
+    <div class="modal__body">
+      <p class="modal__lead">
+        Cada estado reescribe los seis indicadores, la cara y la burbuja del avatar, el índice de bienestar
+        y la notificación. El escenario predeterminado es <b>16 amaneceres</b>.
+      </p>
+      <div class="states" id="statesGrid"></div>
+    </div>
+
+    <footer class="modal__foot">
+      <button class="simbtn simbtn--ghost" type="button" data-close>Cancelar</button>
+      <button class="simbtn simbtn--ok" type="button" id="resetScenario">Volver al predeterminado</button>
+    </footer>
+  </div>
+</div>
+
+<!-- ============ MODAL: DETALLE DE INDICADOR ============ -->
+<div class="modal" id="detailModal" hidden>
+  <div class="modal__backdrop"></div>
+  <div class="modal__panel" role="dialog" aria-modal="true" aria-labelledby="detailName">
+    <header class="panel__title">
+      <h2>
+        <span class="panel__icon" id="detailIcon" aria-hidden="true">😴</span>
+        <span id="detailName">Sueño</span>
+      </h2>
+      <button class="panel__x" type="button" data-close aria-label="Cerrar">✕</button>
+    </header>
+
+    <div class="modal__body detail">
+      <div class="detail__top">
+        <div class="detail__reading">
+          <span class="detail__value" id="detailValue">5.3 h · 70%</span>
+          <span class="detail__meta">
+            <span class="chip" id="detailChip">Alerta</span>
+            <span class="detail__device" id="detailDevice">Actiwatch</span>
+          </span>
+        </div>
+        <p class="detail__scale-note" id="detailScaleNote">Dato de prueba 5 de 6 · Alerta</p>
+      </div>
+
+      <div class="scale" id="detailScale" aria-hidden="true"></div>
+
+      <section class="detail__block">
+        <h3>Por qué importa</h3>
+        <p id="detailWhy"></p>
+      </section>
+
+      <section class="detail__block detail__block--action">
+        <h3>Acción recomendada</h3>
+        <p id="detailAction"></p>
+      </section>
+
+      <section class="detail__block detail__block--push">
+        <h3>Notificación push</h3>
+        <p id="detailPush"></p>
+      </section>
+    </div>
+
+    <footer class="modal__foot">
+      <button class="simbtn simbtn--ghost" type="button" data-close>Cerrar</button>
+      <button class="simbtn simbtn--ok" type="button" id="detailLogBtn">Registrar en bitácora</button>
+    </footer>
+  </div>
+</div>
+
+<!-- ============ MODAL: BITÁCORA ============ -->
+<div class="modal" id="logModal" hidden>
+  <div class="modal__backdrop"></div>
+  <div class="modal__panel" role="dialog" aria-modal="true" aria-labelledby="logTitle">
+    <header class="panel__title">
+      <h2 id="logTitle">Bitácora de a bordo</h2>
+      <button class="panel__x" type="button" data-close aria-label="Cerrar">✕</button>
+    </header>
+
+    <div class="modal__body">
+      <div class="log__head">
+        <span>Registro de chequeos y eventos</span>
+        <span class="log__count" id="logCount">3 registros</span>
+      </div>
+      <ul class="log__list" id="logList"></ul>
+    </div>
+
+    <footer class="modal__foot">
+      <button class="simbtn simbtn--ghost" type="button" data-close>Cerrar</button>
+      <button class="simbtn simbtn--ok" type="button" id="logAddBtn">Registrar control manual</button>
+    </footer>
+  </div>
+</div>
+
+<script type="module" src="assets/js/app.js"></script>
+</body>
+</html>
