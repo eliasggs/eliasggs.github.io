@@ -1,156 +1,157 @@
-# Hábitat ORION · demo de monitoreo gamificado de salud
+# ORION Habitat · gamified health monitoring demo
 
-Demo estática (sin backend, sin base de datos, sin build) de un panel de monitoreo de salud
-con estética de los menús de **The Sims 2**: un avatar con estados de ánimo, seis gauges
-clínicos, notificaciones que cambian según la severidad, misiones gamificadas, un sudoku de
-recreo y una bitácora escrita o grabada.
+Static demo (no backend, no database, no build step) of a health monitoring panel with the look
+of **The Sims 2** menus: an avatar with moods, six clinical gauges, notifications that change
+with severity, gamified missions, a recreation sudoku and a logbook you can type into or record.
 
-Pensada para publicarse tal cual en **GitHub Pages**.
+Built to be published as-is on **GitHub Pages**.
 
-![Pantalla principal](docs/screenshots/home.webp)
+![Main screen](docs/screenshots/home.webp)
 
 <p align="center">
-  <img src="docs/screenshots/estados.webp" width="49%" alt="Selector de estados abierto desde el botón (!)" />
-  <img src="docs/screenshots/detalle.webp" width="49%" alt="Detalle de un indicador: umbrales y acción recomendada" />
+  <img src="docs/screenshots/estados.webp" width="49%" alt="State selector opened from the (!) button" />
+  <img src="docs/screenshots/detalle.webp" width="49%" alt="Indicator detail: thresholds and recommended action" />
 </p>
 <p align="center">
-  <img src="docs/screenshots/recreacion.webp" width="49%" alt="Actividades de recreación con el sudoku resuelto" />
-  <img src="docs/screenshots/critico.webp" width="49%" alt="Escenario crítico con alarma visual" />
+  <img src="docs/screenshots/recreacion.webp" width="49%" alt="Recreation activities with the sudoku solved" />
+  <img src="docs/screenshots/critico.webp" width="49%" alt="Critical scenario with the visual alarm" />
 </p>
 <p align="center">
-  <img src="docs/screenshots/mobile.webp" width="26%" alt="Vista móvil" />
+  <img src="docs/screenshots/mobile.webp" width="26%" alt="Mobile view" />
 </p>
 
 ---
 
-## Qué muestra
+## What it shows
 
-| Pieza | Detalle |
+| Piece | Detail |
 | --- | --- |
-| **Avatar** | Dos poses 2D (despierto / cansado) con respiración, balanceo, gota de sudor, resplandor de fiebre y temblor en estado crítico. Burbuja de pensamiento y emojis flotantes según el ánimo. |
-| **Gauges** | Seis indicadores: presión arterial, FC/HRV, glucosa, temperatura, sueño y humor (PANAS). Cada uno con valor, chip de severidad y barra coloreada con los 6 niveles de la planilla de umbrales. |
-| **Botón (!)** | Abre el selector de estados. También se puede usar el teclado `1`–`6`. |
-| **Estados** | 6 escenarios: `16 amaneceres` (predeterminado), `Reposo en órbita`, `Carga moderada`, `Fatiga temprana`, `Sobrecarga` y `Emergencia`. |
-| **Notificación** | Ventana estilo Sims con retrato circular. Si el indicador más comprometido está en **Precaución o peor** es una **advertencia (!)** con acciones inmediatas; si está en **Leve u Óptimo** es **informativa (i)** con un consejo. Ninguna de las dos busca generar alarma. Al hacer click en el cuerpo se abre el detalle. |
-| **Detalle** | Al tocar un gauge: lectura grande, escala de 6 umbrales con el dato activo, "por qué importa" y acción recomendada. El botón *Anotar en bitácora* abre el compositor con el dato precargado. |
-| **Bienestar + misiones** | Puntaje 0–100 (base según indicadores + bonus por misiones), insignia NASA con halo del color del riesgo, riesgo global, peor indicador y racha. Al lado, **5 misiones** con recompensa en puntos. |
-| **Sudoku** | El botón dorado del extremo derecho abre **Actividades de recreación**: sudoku 4×4 jugable (mouse o teclado) y tres pausas más (Cúpula, respiración, colación). Resolverlo completa una misión. |
-| **Bitácora** | Registro de la sesión con compositor: **escribir** una entrada o **grabar una nota de voz** (MediaRecorder). Las notas de voz quedan con su reproductor en la lista. |
+| **Avatar** | Two 2D poses (awake / tired) with breathing, sway, a sweat drop, a fever glow and trembling in the critical state. Thought bubble and floating emojis follow the mood. |
+| **Gauges** | Six indicators: blood pressure, heart rate/HRV, blood sugar, temperature, sleep and mood (PANAS). Each with its value, a severity chip and a bar colored by the 6 levels of the threshold sheet. |
+| **(!) button** | Opens the state selector. Keyboard `1`–`6` works too. |
+| **States** | 6 scenarios: `16 sunrises` (default), `Orbit rest`, `Steady load`, `Early fatigue`, `Overload` and `Emergency`. |
+| **Notification** | Sims-style window with a round portrait. If the worst indicator is at **Caution or above** it is a **warning (!)** with immediate actions; if it is at **Mild or Optimal** it is **informational (i)** with a tip. Neither one is meant to cause alarm. Clicking the body opens the detail. |
+| **Detail** | Tapping a gauge shows the big reading, the 6-threshold scale with the active point, "why it matters" and the recommended action. *Note in logbook* opens the composer with the data prefilled. |
+| **Wellness + missions** | Score 0–100 (base from the indicators + bonus per mission), NASA insignia with a ring in the risk color, global risk, worst indicator and care streak. Next to it, **5 missions** worth points. |
+| **Sudoku** | The gold button at the top right opens **Recreation activities**: a playable 4×4 sudoku (mouse or keyboard) plus three more breaks (Cupola, breathing, snack). Solving it completes a mission. |
+| **Logbook** | Session log with a composer: **write** an entry or **record a voice note** (MediaRecorder). Voice notes keep their audio player in the list. |
 
-El escenario por defecto reproduce el caso pedido:
+The default scenario reproduces the case the team asked for:
 
-> Glucosa: 104 mg/dL · Presión: 129/84 mmHg · FC/HRV: 94 bpm / 32 ms · Temperatura: 37.2 °C ·
-> Sueño: 5.3 h / 70% · Humor: 26/27 — déficit circadiano por exposición a 16 amaneceres/día.
+> Glucose: 104 mg/dL · BP: 129/84 mmHg · HR/HRV: 94 bpm / 32 ms · Temperature: 37.2 °C ·
+> Sleep: 5.3 h / 70% · Mood: 26/27 — circadian deficit from 16 sunrises/day exposure.
 
 ---
 
-## Cómo correrla
+## Running it
 
-No necesita instalación ni compilación. Cualquier servidor estático sirve:
+No install and no compilation. Any static server works:
 
 ```bash
-# desde la carpeta demo/
+# from the demo/ folder
 python -m http.server 8123
-# abrir http://127.0.0.1:8123/
+# open http://127.0.0.1:8123/
 ```
 
-> Abrir `index.html` con doble click **no** funciona: usa módulos ES (`type="module"`),
-> que el navegador bloquea sobre `file://`. Hace falta servirlo por HTTP.
+> Double-clicking `index.html` **does not** work: the page uses ES modules (`type="module"`),
+> which browsers block over `file://`. It has to be served over HTTP.
 
-### Publicar en GitHub Pages
+### Publishing to GitHub Pages
 
-1. Subí el contenido de esta carpeta a un repositorio (rama `main`).
+1. Push the contents of this folder to a repository (`main` branch).
 2. *Settings → Pages → Build and deployment → Deploy from a branch* → `main` / `/ (root)`.
-3. Listo: `https://<usuario>.github.io/<repo>/`.
+3. Done: `https://<user>.github.io/<repo>/`.
 
-Todos los caminos son relativos, así que también funciona en un subdirectorio.
-El archivo `.nojekyll` evita que Jekyll procese la carpeta `assets/`.
+Every path is relative, so it also works from a subdirectory. The `.nojekyll` file keeps Jekyll
+from processing the `assets/` folder.
 
-> **Micrófono**: la grabación de bitácora usa `getUserMedia`, que el navegador sólo habilita
-> en `https://` o en `localhost`. En GitHub Pages (HTTPS) funciona; servido por IP local no.
-
----
-
-## Estructura
-
-```
-index.html                  markup de la escena, HUD y modales
-assets/css/style.css        estética Sims 2 (biseles, gloss, chips, modales, sudoku)
-assets/js/data.js           umbrales, escenarios, misiones, actividades y textos clínicos
-assets/js/app.js            estado, gauges, notificaciones, misiones, sudoku, bitácora
-assets/js/avatar.js         avatar + burbuja + emojis flotantes (API setMood)
-assets/js/avatar3d.stub.js  ejemplo comentado para enchufar un avatar 3D
-assets/img/                 sala, poses, retratos, insignia NASA, botones e íconos
-tools/prepare_assets.py     prepara los assets desde los PNG originales
-tools/shot.mjs              capturas por Chrome DevTools Protocol (desarrollo)
-```
-
-### Deep links (útiles para presentar)
-
-```
-/?estado=critico               abre directamente en un escenario
-/?open=states                  abre el selector de estados
-/?open=sudoku                  abre actividades de recreación
-/?open=log                     abre la bitácora con el compositor
-/?indicador=sleep              abre el detalle de un indicador
-/?mision=breath                dispara una misión (breath, snack, log, sudoku, cupola)
-```
-
-Combinables: `/?estado=alerta&open=states`.
+> **Microphone**: the logbook recording uses `getUserMedia`, which browsers only allow on
+> `https://` or `localhost`. It works on GitHub Pages (HTTPS); it does not when served over a
+> local IP.
 
 ---
 
-## Editar contenido
+## Structure
 
-Todo el contenido vive en `assets/js/data.js`:
+```
+index.html                  scene, HUD and modal markup
+assets/css/style.css        Sims 2 look (bevels, gloss, chips, modals, sudoku)
+assets/js/data.js           thresholds, scenarios, missions, activities and clinical copy
+assets/js/app.js            state, gauges, notifications, missions, sudoku, logbook
+assets/js/avatar.js         avatar + thought bubble + floating emojis (setMood API)
+assets/js/avatar3d.stub.js  commented example for plugging in a 3D avatar
+assets/img/                 room, poses, portraits, NASA insignia, buttons and icons
+tools/prepare_assets.py     builds the assets from the original PNGs
+tools/shot.mjs              screenshots over Chrome DevTools Protocol (development)
+```
 
-- **`INDICATORS`**: los 6 datos de prueba de cada indicador (`levels`), unidad, dispositivo,
-  `info` (consejo para la notificación informativa), `warning` (acción inmediata para la
-  advertencia), "por qué importa" y acción recomendada. En `info`/`warning`, `{v}` se
-  reemplaza por la lectura actual.
-- **`SCENARIOS`**: cada escenario fija el paso de severidad (`0`–`5`) y, si hace falta, el texto
-  exacto de la lectura (`{ step: 2, text: '129/84 mmHg' }`). Sin `text` se usa el dato del nivel.
-- **`STEPS`**: etiqueta, color y riesgo (0–100) de cada uno de los 6 pasos.
-- **`MOODS`**: pose, emoji de burbuja, emojis flotantes y texto de la placa para cada ánimo.
-- **`MISSIONS`**: misiones, puntos y qué panel abren (`opens`).
-- **`ACTIVITIES`** y **`SUDOKU`**: pausas del panel de recreación y el tablero de ejemplo.
+### Deep links (handy for demos)
 
-El umbral que decide si una notificación es informativa o advertencia es
-`worst.step >= 3` en `showNotification()` (`app.js`): pasos 0–2 → (i), pasos 3–5 → (!).
+```
+/?estado=critico               opens directly on a scenario
+/?open=states                  opens the state selector
+/?open=sudoku                  opens recreation activities
+/?open=log                     opens the logbook composer
+/?indicador=sleep              opens an indicator detail
+/?mision=breath                triggers a mission (breath, snack, log, sudoku, cupola)
+```
 
-Los umbrales y textos provienen de la planilla original, copiada en
-`docs/escenarios-y-umbrales.md`.
-
----
-
-## Pasar el avatar a 3D
-
-El avatar está encapsulado: `app.js` sólo llama a `avatar.setMood(moodId)`. Para reemplazarlo
-por un modelo 3D animado hay que definir `window.AVATAR3D.setMood(moodId)` **antes** de que se
-ejecute `avatar.js`. `assets/js/avatar3d.stub.js` incluye un ejemplo completo con Three.js
-(GLTF + `AnimationMixer` + blendshapes de cara para cerrar los ojos).
-
-Con eso, `avatar.js` agrega la clase `avatar--3d` al contenedor y deja de mostrar las poses 2D;
-la burbuja de emojis, los flotantes y la placa de nombre siguen funcionando igual.
+They can be combined: `/?estado=alerta&open=states`.
 
 ---
 
-## Notas de implementación
+## Editing content
 
-- **Cero dependencias y cero build**: sólo HTML, CSS y módulos ES nativos.
-- **Sin base de datos ni almacenamiento**: el estado vive en memoria; recargar vuelve al
-  escenario predeterminado. La bitácora —incluidas las notas de voz, que son blobs de sesión—
-  no persiste.
-- **Accesibilidad**: gauges, misiones y casillas del sudoku son `<button>` reales, los modales
-  usan `role="dialog"` + `aria-modal`, `Esc` cierra, `1`–`6` cambian de estado y
-  `prefers-reduced-motion` apaga las animaciones.
-- **Responsive**: HUD de 3 columnas en escritorio, 2 en tablet y móvil con la escena scrollable.
-- **Assets**: la sala proviene del render de referencia del equipo; las poses y retratos se
-  recortan y normalizan con `tools/prepare_assets.py` (Pillow). La insignia NASA es un SVG
-  propio inspirado en la insignia oficial.
+All content lives in `assets/js/data.js`:
 
-## Aviso
+- **`INDICATORS`**: the 6 test data points of each indicator (`levels`), unit, device,
+  `info` (tip for the informational notification), `warning` (immediate action for the
+  warning), "why it matters" and the recommended action. In `info`/`warning`, `{v}` is replaced
+  by the current reading.
+- **`SCENARIOS`**: each scenario sets the severity step (`0`–`5`) and, when needed, the exact
+  reading text (`{ step: 2, text: '129/84 mmHg' }`). Without `text` the level's own value is used.
+- **`STEPS`**: label, color and risk (0–100) of each of the 6 steps.
+- **`MOODS`**: pose, bubble emoji, floating emojis and nameplate text for each mood.
+- **`MISSIONS`**: missions, points and which panel they open (`opens`).
+- **`ACTIVITIES`** and **`SUDOKU`**: breaks in the recreation panel and the sample board.
 
-Los valores son simulados y sirven sólo para mostrar la interacción y la estética. No es un
-dispositivo médico ni reemplaza una evaluación clínica. La insignia NASA es un homenaje
-gráfico para la demo, no un material oficial.
+The threshold that decides whether a notification is informational or a warning is
+`worst.step >= 3` in `showNotification()` (`app.js`): steps 0–2 → (i), steps 3–5 → (!).
+
+Thresholds and clinical texts come from the original team sheet, copied to
+`docs/escenarios-y-umbrales.md` (it is in Spanish, as delivered; `data.js` holds the English
+version used by the UI).
+
+---
+
+## Moving the avatar to 3D
+
+The avatar is self-contained: `app.js` only calls `avatar.setMood(moodId)`. To swap it for an
+animated 3D model, define `window.AVATAR3D.setMood(moodId)` **before** `avatar.js` runs.
+`assets/js/avatar3d.stub.js` includes a full Three.js example (GLTF + `AnimationMixer` + face
+blendshapes for closing the eyes).
+
+When that is present, `avatar.js` adds the `avatar--3d` class to the container and stops showing
+the 2D poses; the emoji bubble, floaters and nameplate keep working the same.
+
+---
+
+## Implementation notes
+
+- **Zero dependencies, zero build**: plain HTML, CSS and native ES modules.
+- **No database, no storage**: state lives in memory; a reload goes back to the default
+  scenario. The logbook — including voice notes, which are session blobs — does not persist.
+- **Accessibility**: gauges, missions and sudoku cells are real `<button>`s, modals use
+  `role="dialog"` + `aria-modal`, `Esc` closes, `1`–`6` switch states and
+  `prefers-reduced-motion` disables the animations.
+- **Responsive**: 3-column HUD on desktop, 2 on tablet and a scrollable mobile layout.
+- **Assets**: the room comes from the team's reference render; poses and portraits are cropped
+  and normalized with `tools/prepare_assets.py` (Pillow). The NASA insignia is
+  `assets/img/NASA_logo.svg`; because its red vector bursts out of the blue disc, it is drawn
+  with `object-fit: contain` and framed by a round medallion whose rim takes the risk color.
+
+## Disclaimer
+
+All values are simulated and only serve to show the interaction and the visual style. This is
+not a medical device and does not replace a clinical assessment. The NASA insignia belongs to
+NASA and is used here as a demo homage, not as official material.

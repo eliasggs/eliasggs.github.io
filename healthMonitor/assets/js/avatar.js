@@ -1,11 +1,11 @@
 /* =====================================================================
    AVATAR
    ---------------------------------------------------------------------
-   Hoy resuelve el "avatar" con dos poses 2D (placeholder) + efectos CSS.
-   API pública: createAvatar(root).setMood(moodId)
-   Para pasar a 3D más adelante hay que exponer window.AVATAR3D con un
-   método setMood(moodId) antes de crear el avatar (ver README y
-   assets/js/avatar3d.stub.js). El resto de la app no cambia.
+   Today it renders the "avatar" with two 2D poses (placeholder) + CSS
+   effects. Public API: createAvatar(root).setMood(moodId)
+   To move to 3D later, expose window.AVATAR3D with a setMood(moodId)
+   method before the avatar is created (see README and
+   assets/js/avatar3d.stub.js). Nothing else in the app changes.
    ===================================================================== */
 
 import { MOODS } from './data.js';

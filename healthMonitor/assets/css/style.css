@@ -1243,22 +1243,24 @@ body[data-severity="4"] .scene__alarm { opacity: 0.28; }
    V2 · insignia NASA, misiones, notificaciones (i)/(!), sudoku y bitácora
    ===================================================================== */
 
-/* ---------- marca NASA ---------- */
+/* ---------- marca NASA (insignia oficial) ----------
+   The official SVG lets the red vector burst out of the blue disc, so in
+   square boxes we use object-fit: contain (never crop the vector) and a
+   circular medallion that stays perfectly round. */
 .brand__mark {
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
+  width: 32px;
+  height: 32px;
   flex: none;
-  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.55));
+  object-fit: contain;
+  filter: drop-shadow(0 0 1px rgba(4, 22, 60, 0.95)) drop-shadow(0 2px 4px rgba(0, 0, 0, 0.55));
 }
 
 .nasa-badge {
   --ring: #2f9e3f;
   position: relative;
-  width: 42px;
-  height: 42px;
+  width: 46px;
+  height: 46px;
   flex: none;
-  border-radius: 50%;
   display: grid;
   place-items: center;
   filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.35));
@@ -1266,18 +1268,23 @@ body[data-severity="4"] .scene__alarm { opacity: 0.28; }
 .nasa-badge img {
   width: 100%;
   height: 100%;
-  border-radius: 50%;
+  object-fit: contain;
   display: block;
 }
+/* medallón redondo: aro de severidad + brillo de ficha del juego */
 .nasa-badge::after {
   content: "";
   position: absolute;
-  inset: -4px;
+  inset: -3px;
   border-radius: 50%;
-  box-shadow: 0 0 0 2px var(--ring), 0 0 14px var(--ring);
-  opacity: 0.85;
+  border: 2px solid var(--ring);
+  background: radial-gradient(circle at 34% 26%, rgba(255, 255, 255, 0.28), transparent 58%);
+  box-shadow:
+    0 0 0 1px rgba(10, 32, 66, 0.45),
+    0 0 14px var(--ring),
+    inset 0 1px 2px rgba(255, 255, 255, 0.55);
   pointer-events: none;
-  transition: box-shadow 0.4s ease;
+  transition: border-color 0.4s ease, box-shadow 0.4s ease;
 }
 .nasa-badge[data-level="5"]::after { animation: alarmPulse 2.4s ease-in-out infinite; }
 
@@ -1666,7 +1673,7 @@ body[data-severity="4"] .scene__alarm { opacity: 0.28; }
     padding-top: 8px;
   }
   .mission__text small { display: block; }
-  .nasa-badge { width: 40px; height: 40px; }
+  .nasa-badge { width: 44px; height: 44px; }
 
   .recreation { grid-template-columns: 1fr; gap: 14px; }
   .activities {

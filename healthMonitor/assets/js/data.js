@@ -1,156 +1,157 @@
 /* =====================================================================
-   DATOS DE LA SIMULACIÓN
-   Fuente de escenarios y umbrales: docs/escenarios-y-umbrales.md
-   Todo el contenido clínico está en español (es-AR).
+   SIMULATION DATA
+   Source of scenarios and thresholds: docs/escenarios-y-umbrales.md
+   (kept in Spanish as delivered by the team — it is the original spec)
    ===================================================================== */
 
-/** Seis pasos de severidad usados por los 6 datos de prueba de cada indicador. */
+/** Six severity steps used by the 6 test data points of every indicator. */
 export const STEPS = [
-  { key: 'optimo', label: 'Óptimo', emoji: '😊', c1: '#8ce87b', c2: '#2f9e3f', risk: 10, chip: '#2f9e3f' },
-  { key: 'optimo2', label: 'Óptimo', emoji: '🙂', c1: '#8ce87b', c2: '#2f9e3f', risk: 22, chip: '#2f9e3f' },
-  { key: 'leve', label: 'Leve', emoji: '😌', c1: '#d9ee63', c2: '#79a521', risk: 38, chip: '#6f9b1c' },
-  { key: 'precaucion', label: 'Precaución', emoji: '😐', c1: '#ffdb63', c2: '#e09b12', risk: 56, chip: '#c98610' },
-  { key: 'alerta', label: 'Alerta', emoji: '😟', c1: '#ffb055', c2: '#d9621a', risk: 76, chip: '#cf5a14' },
-  { key: 'critico', label: 'Crítico', emoji: '😰', c1: '#ff7a68', c2: '#bf1414', risk: 100, chip: '#bf1414' },
+  { key: 'optimo', label: 'OPTIMAL', emoji: '😊', c1: '#8ce87b', c2: '#2f9e3f', risk: 10, chip: '#2f9e3f' },
+  { key: 'optimo2', label: 'OPTIMAL', emoji: '🙂', c1: '#8ce87b', c2: '#2f9e3f', risk: 22, chip: '#2f9e3f' },
+  { key: 'leve', label: 'Mild', emoji: '😌', c1: '#d9ee63', c2: '#79a521', risk: 38, chip: '#6f9b1c' },
+  { key: 'precaucion', label: 'Caution', emoji: '😐', c1: '#ffdb63', c2: '#e09b12', risk: 56, chip: '#c98610' },
+  { key: 'alerta', label: 'Alert', emoji: '😟', c1: '#ffb055', c2: '#d9621a', risk: 76, chip: '#cf5a14' },
+  { key: 'critico', label: 'Critical', emoji: '😰', c1: '#ff7a68', c2: '#bf1414', risk: 100, chip: '#bf1414' },
 ];
 
 /**
- * Cada indicador declara sus 6 datos de prueba, su unidad y su contenido clínico.
- * `info`    → notificación informativa (i): consejo, sin urgencia.
- * `warning` → notificación de advertencia (!): acción inmediata, sin alarmismo.
- * En ambos textos `{v}` se reemplaza por la lectura actual.
+ * Every indicator declares its 6 test data points, its unit and its clinical copy.
+ * `info`    → informational notification (i): a tip, no urgency.
+ * `warning` → warning notification (!): immediate action, without alarmism.
+ * In both texts `{v}` is replaced by the current reading.
  */
 export const INDICATORS = [
   {
     id: 'bp',
-    name: 'Presión arterial',
-    short: 'Presión',
+    name: 'Blood pressure',
+    short: 'Pressure',
     icon: '🩺',
     device: 'HMS CHeCS',
     unit: 'mmHg',
     levels: ['116/75', '119/78', '126/82', '135/87', '144/92', '154/99'],
     info:
-      'Tu presión está en rango. Mantené la hidratación y sumá unos minutos de respiración profunda hoy.',
+      'Your pressure is in range. Keep hydrated and add a few minutes of deep breathing today.',
     warning:
-      'Tu presión llegó a {v}. Acción inmediata: sentate, aflojá los hombros, respirá lento durante 5 ' +
-      'minutos y repetí la medición. Si no baja, avisá al equipo médico; no hace falta correr.',
+      'Your blood pressure reached {v}. Immediate action: sit down, loosen your shoulders, breathe ' +
+      'slowly for 5 minutes and take the reading again. If it does not come down, let the medical team ' +
+      'know — no need to rush.',
     why:
-      'En el espacio los líquidos del cuerpo se mueven hacia la cabeza y el corazón trabaja distinto ' +
-      'para adaptarse, por eso es clave mantenerla a raya. ¿Estuviste con mucha carga de trabajo hoy?',
+      'In space, body fluids shift toward the head and the heart works differently to adapt, which is ' +
+      'why keeping it in check is key. Have you had a heavy workload today?',
     action:
-      'Hidratate bien, tomate unos minutos para respirar profundo y chequeá que tu rutina de ejercicio ' +
-      'diario esté al día.',
+      'Stay well hydrated, take a few minutes to breathe deeply and check that your daily exercise ' +
+      'routine on ARED is up to date.',
   },
   {
     id: 'hr',
-    name: 'FC / HRV',
-    short: 'FC / HRV',
+    name: 'Heart rate / HRV',
+    short: 'HR / HRV',
     icon: '❤️',
     device: 'ECG Holter · Bio-Monitor',
     unit: 'bpm / ms',
     levels: ['70 / 68', '74 / 62', '88 / 45', '99 / 31', '108 / 21', '118 / 14'],
     info:
-      'Tu pulso está tranquilo y la HRV en buen nivel. Una pausa breve de respiración ayuda a sostenerlo.',
+      'Your pulse is calm and HRV looks healthy. A short breathing break helps keep it that way.',
     warning:
-      'Tu FC/HRV marcó {v}: el cuerpo está acumulando fatiga. Acción inmediata: 2 minutos de respiración ' +
-      '4-6, sin cafeína y sin esfuerzo físico hasta el próximo control.',
+      'Your HR/HRV read {v}: your body is piling up fatigue. Immediate action: 2 minutes of 4-6 ' +
+      'breathing, no caffeine and no physical effort until the next check-in.',
     why:
-      'La HRV mide la variabilidad de la frecuencia cardíaca y es el indicador por excelencia de cómo ' +
-      'funciona tu sistema nervioso autónomo (el simpático de «lucha o huida» y el parasimpático de ' +
-      '«descanso y recuperación»). Cuando baja, avisa que el cuerpo acumula fatiga o estrés antes de que lo notes.',
+      'HRV measures heart rate variability and is the premier indicator of how your autonomic nervous ' +
+      'system works (the sympathetic "fight or flight" side and the parasympathetic "rest and recover" ' +
+      'side). When it drops, it warns that your body is accumulating fatigue or stress before you notice.',
     action:
-      'Hacé una pausa breve de respiración guiada de 2 minutos acá mismo para ayudar a tu corazón a bajar un cambio.',
+      'Take a short 2-minute guided breathing pause right here to help your heart shift down a gear.',
   },
   {
     id: 'glucose',
-    name: 'Glucosa',
-    short: 'Glucosa',
+    name: 'Blood sugar',
+    short: 'Glucose',
     icon: '🩸',
-    device: 'Analizador i-STAT',
+    device: 'i-STAT',
     unit: 'mg/dL',
     levels: ['92', '85', '76', '69', '63', '58'],
-    info: 'Glucosa en rango. Si vas a entrenar, sumá una colación de tus raciones antes.',
+    info: 'Glucose in range. If you are training later, add a snack from your rations first.',
     warning:
-      'Glucosa en {v}. Acción inmediata: comé una ración de carbohidrato ahora, sentate y volvé a medir ' +
-      'en 15 minutos.',
+      'Glucose at {v}. Immediate action: eat a carbohydrate ration now, sit down and measure again ' +
+      'in 15 minutes.',
     why:
-      'La glucosa es el combustible favorito y más veloz del cerebro y los músculos. En microgravedad el ' +
-      'cuerpo gasta energía de forma distinta, y los picos altos sostenidos (>140 mg/dL) también ponen a ' +
-      'prueba el metabolismo.',
+      'Glucose is the brain and muscles’ favorite and fastest fuel. In microgravity the body spends ' +
+      'energy differently, and sustained high spikes (>140 mg/dL) also put a strain on metabolism.',
     action:
-      'Recargá con una colación balanceada de tus raciones ahora mismo para evitar mareos o falta de concentración.',
+      'Recharge with a balanced snack from your rations right now to avoid dizziness or a lack of ' +
+      'concentration.',
   },
   {
     id: 'temp',
-    name: 'Temperatura',
-    short: 'Temperatura',
+    name: 'Body temperature',
+    short: 'Temp.',
     icon: '🌡️',
     device: 'ThermoLab',
     unit: '°C',
     levels: ['37.0', '37.2', '37.6', '38.0', '38.4', '38.9'],
-    info: 'Temperatura estable. Si el módulo está caluroso, hidratate un poco más de lo habitual.',
+    info: 'Temperature is stable. If the module feels warm, drink a little more than usual.',
     warning:
-      'Temperatura en {v}. Acción inmediata: hidratate, salí del esfuerzo intenso y repetí la medición en ' +
-      '30 minutos. Si sigue subiendo, contactá al equipo médico.',
+      'Temperature at {v}. Immediate action: hydrate, step out of intense effort and take the ' +
+      'reading again in 30 minutes. If it keeps climbing, contact the medical team.',
     why:
-      'Sin gravedad ni corrientes de aire naturales al cuerpo le cuesta un poco más liberar calor, y la ' +
-      'temperatura suele subir ligeramente. Valores altos pueden indicar infección o sobrecalentamiento.',
+      'Without gravity or natural air currents, the body has a harder time releasing heat and ' +
+      'temperature tends to drift slightly up. High values can point to infection or overheating.',
     action:
-      'Hidratate bien, descansá de esfuerzos físicos intensos y avisá al equipo médico en Tierra si sigue subiendo.',
+      'Hydrate well, rest from intense physical effort and notify the medical team on Earth if it ' +
+      'keeps rising.',
   },
   {
     id: 'sleep',
-    name: 'Sueño',
-    short: 'Sueño',
+    name: 'Sleep',
+    short: 'Sleep',
     icon: '😴',
     device: 'Actiwatch',
-    unit: 'h · eficiencia',
+    unit: 'h · efficiency',
     levels: ['8.1 h · 91%', '7.7 h · 88%', '6.9 h · 82%', '6.1 h · 77%', '5.3 h · 70%', '4.4 h · 61%'],
-    info: 'Dormiste bien. Mantené el horario de descanso y evitá pantallas antes de entrar a la cabina.',
+    info: 'You slept well. Keep your rest schedule and skip screens before heading into the bunk.',
     warning:
-      'Dormiste {v}. Acción inmediata: bajá la luz de la cabina, hacé 10 minutos sin pantallas y avisá ' +
-      'si el cansancio sigue en el próximo turno.',
+      'You slept {v}. Immediate action: dim the cabin lights, take 10 minutes away from screens ' +
+      'and flag it if the fatigue is still there on your next shift.',
     why:
-      'Las horas de sueño de calidad son fundamentales para consolidar la memoria, reparar los músculos y ' +
-      'mantener los reflejos alerta en un entorno donde vemos 16 amaneceres al día. ¿Es posible que haya ' +
-      'algo más sucediendo?',
+      'Quality sleep is essential to consolidate memory, repair muscles and keep your reflexes sharp ' +
+      'in an environment where we see 16 sunrises a day. Could something else be going on?',
     action:
-      'Registrá tus pensamientos en la bitácora de la app: ayuda a bajar esos pensamientos recurrentes que a ' +
-      'veces no nos dejan dormir.',
+      'Record your thoughts in the app logbook — it helps settle the recurring thoughts that ' +
+      'sometimes keep us from sleeping.',
   },
   {
     id: 'mood',
-    name: 'Humor',
-    short: 'Humor',
+    name: 'Mood',
+    short: 'Mood',
     icon: '🧠',
-    device: 'PANAS · Bitácora',
+    device: 'PANAS · Logbook',
     unit: 'PA / NA',
     levels: ['44 / 11', '40 / 13', '33 / 19', '27 / 25', '21 / 31', '15 / 39'],
-    info: 'Tu ánimo está en buen nivel. Diez minutos en la Cúpula ayudan a sostenerlo.',
+    info: 'Your mood is in a good place. Ten minutes in the Cupola help keep it there.',
     warning:
-      'Hoy te notamos más cargado ({v}). Acción inmediata: 10 minutos en la Cúpula, tu música favorita o ' +
-      'una PPC con Tierra. No es urgente, pero no lo dejes pasar.',
+      'We noticed you are carrying more today ({v}). Immediate action: 10 minutes in the Cupola, ' +
+      'your favorite music or a PPC with Earth. Not urgent, but do not let it slide.',
     why:
-      'Estar lejos de casa y en un espacio cerrado es un desafío enorme para cualquiera, y cuidar tu mente ' +
-      'es tan importante como entrenar tus músculos.',
+      'Being far from home and inside a closed space is a huge challenge for anyone, and taking care ' +
+      'of your mind matters as much as training your muscles.',
     action:
-      'Tomate 10 minutos para mirar la Tierra desde la ventana de la Cúpula (¡disfrutá del Overview ' +
-      'Effect!), escuchá tu música favorita o agendá una conferencia psicológica privada (PPC) con Tierra.',
+      'Take 10 minutes to look at Earth through the Cupola window (enjoy the Overview Effect!), listen ' +
+      'to your favorite music or schedule a Private Psychological Conference (PPC) with Earth.',
   },
 ];
 
 /**
- * Escenarios seleccionables desde el botón (!).
- * `values` fija el paso de severidad y el texto exacto de cada indicador.
+ * Scenarios selectable from the (!) button.
+ * `values` fixes the severity step and the exact text of each indicator.
  */
 export const SCENARIOS = [
   {
     id: 'mixto',
-    name: '16 amaneceres',
-    tag: 'PREDETERMINADO',
+    name: '16 sunrises',
+    tag: 'DEFAULT',
     emoji: '🌅',
     blurb:
-      'Déficit circadiano por exposición a 16 amaneceres/día; riesgo elevado de fatiga cognitiva y error operativo.',
+      'Circadian deficit from exposure to 16 sunrises/day; elevated risk of cognitive fatigue and operator error.',
     mood: 'agotado',
     values: {
       glucose: { step: 0, text: '104 mg/dL' },
@@ -163,61 +164,61 @@ export const SCENARIOS = [
   },
   {
     id: 'optimo',
-    name: 'Reposo en órbita',
-    tag: 'ÓPTIMO',
+    name: 'Orbit rest',
+    tag: 'OPTIMAL',
     emoji: '✨',
-    blurb: 'Todos los indicadores en rango. Ventana ideal para tareas de alta precisión.',
+    blurb: 'All indicators in range. Ideal window for high-precision tasks.',
     mood: 'calmo',
     values: { bp: 0, hr: 0, glucose: 0, temp: 0, sleep: 0, mood: 0 },
   },
   {
     id: 'leve',
-    name: 'Carga moderada',
-    tag: 'LEVE',
+    name: 'Steady load',
+    tag: 'MILD',
     emoji: '🍃',
-    blurb: 'Desvíos menores acumulados. Conviene ajustar la rutina antes del próximo turno.',
+    blurb: 'Minor deviations piling up. Worth adjusting the routine before the next shift.',
     mood: 'atento',
     values: { bp: 2, hr: 2, glucose: 2, temp: 2, sleep: 2, mood: 2 },
   },
   {
     id: 'precaucion',
-    name: 'Fatiga temprana',
-    tag: 'PRECAUCIÓN',
+    name: 'Early fatigue',
+    tag: 'CAUTION',
     emoji: '😮‍💨',
-    blurb: 'Fatiga incipiente con varios sistemas comprometidos. Bajá la carga y activá las pausas.',
+    blurb: 'Early fatigue with several systems involved. Ease the load and activate the breaks.',
     mood: 'tenso',
     values: { bp: 3, hr: 3, glucose: 3, temp: 3, sleep: 3, mood: 3 },
   },
   {
     id: 'alerta',
-    name: 'Sobrecarga',
-    tag: 'ALERTA',
+    name: 'Overload',
+    tag: 'ALERT',
     emoji: '😴',
-    blurb: 'Cuerpo y mente en alerta simultánea. Requiere intervención del equipo de salud.',
+    blurb: 'Body and mind alerting at the same time. Needs the health team to step in.',
     mood: 'agotado',
     values: { bp: 4, hr: 4, glucose: 4, temp: 4, sleep: 4, mood: 4 },
   },
   {
     id: 'critico',
-    name: 'Emergencia',
-    tag: 'CRÍTICO',
+    name: 'Emergency',
+    tag: 'CRITICAL',
     emoji: '🚨',
-    blurb: 'Umbrales críticos superados. Protocolo de emergencia y contacto inmediato con Tierra.',
+    blurb: 'Critical thresholds exceeded. Emergency protocol and immediate contact with Earth.',
     mood: 'critico',
     values: { bp: 5, hr: 5, glucose: 5, temp: 5, sleep: 5, mood: 5 },
   },
 ];
 
-/** Estado por defecto pedido para la demo. */
+/** Default state requested for the demo. */
 export const DEFAULT_SCENARIO = 'mixto';
 
-/** Cómo reacciona el avatar a cada ánimo. */
+/** How the avatar reacts to each mood. */
 export const MOODS = {
   calmo: {
     pose: 'calm',
     face: '😊',
     bubble: '😊',
-    nameplate: 'Tranquilo · en rango',
+    nameplate: 'Calm · in range',
     floats: ['✨', '💚', '🌟'],
     intensity: 'low',
     portrait: 'avatar-calm-portrait.webp',
@@ -226,7 +227,7 @@ export const MOODS = {
     pose: 'calm',
     face: '🙂',
     bubble: '🙂',
-    nameplate: 'Atento · desvío leve',
+    nameplate: 'Watchful · mild deviation',
     floats: ['🍃', '💧', '☀️'],
     intensity: 'low',
     portrait: 'avatar-calm-portrait.webp',
@@ -235,7 +236,7 @@ export const MOODS = {
     pose: 'tired',
     face: '😟',
     bubble: '😮‍💨',
-    nameplate: 'Tenso · fatiga temprana',
+    nameplate: 'Tense · early fatigue',
     floats: ['😮‍💨', '💤', '💧'],
     intensity: 'mid',
     portrait: 'avatar-tired-portrait.webp',
@@ -244,7 +245,7 @@ export const MOODS = {
     pose: 'tired',
     face: '😵‍💫',
     bubble: '🥱',
-    nameplate: 'Agotado · déficit de sueño',
+    nameplate: 'Exhausted · sleep debt',
     floats: ['💤', '🌅', '☕'],
     intensity: 'high',
     portrait: 'avatar-tired-portrait.webp',
@@ -253,7 +254,7 @@ export const MOODS = {
     pose: 'tired',
     face: '🚨',
     bubble: '🚨',
-    nameplate: 'Emergencia · umbral crítico',
+    nameplate: 'Emergency · critical threshold',
     floats: ['🚨', '❗', '🥵'],
     intensity: 'critical',
     portrait: 'avatar-tired-portrait.webp',
@@ -261,81 +262,81 @@ export const MOODS = {
 };
 
 /**
- * Misiones gamificadas que suben el índice de bienestar.
- * `opens` indica qué panel abre la misión; si no tiene, se completa con un click.
+ * Gamified missions that raise the wellness score.
+ * `opens` names the panel the mission opens; without it, a single click completes it.
  */
 export const MISSIONS = [
   {
     id: 'breath',
     icon: '🫁',
-    label: 'Respiración guiada',
-    detail: '2 minutos de respiración 4-6',
+    label: 'Guided breathing',
+    detail: '2 minutes of 4-6 breathing',
     points: 8,
-    done: 'Hiciste 2 minutos de respiración guiada (4-6).',
+    done: 'You did 2 minutes of guided 4-6 breathing.',
   },
   {
     id: 'snack',
     icon: '🍎',
-    label: 'Colación balanceada',
-    detail: 'Una ración de tus reservas',
+    label: 'Balanced snack',
+    detail: 'One ration from your stores',
     points: 6,
-    done: 'Registraste una colación balanceada de tus raciones.',
+    done: 'You logged a balanced snack from your rations.',
   },
   {
     id: 'log',
     icon: '📝',
-    label: 'Anotar en bitácora',
-    detail: 'Escribí o grabá una entrada',
+    label: 'Note in logbook',
+    detail: 'Write or record an entry',
     points: 5,
     opens: 'log',
-    done: 'Escribiste una entrada en la bitácora.',
+    done: 'You wrote an entry in the logbook.',
   },
   {
     id: 'sudoku',
     icon: '🧩',
-    label: 'Sudoku a bordo',
-    detail: 'Completá el tablero de recreo',
+    label: 'Onboard sudoku',
+    detail: 'Complete the recreation board',
     points: 4,
     opens: 'recreation',
-    done: 'Resolviste el sudoku de recreo.',
+    done: 'You solved the recreation sudoku.',
   },
   {
     id: 'cupola',
     icon: '🌍',
-    label: 'Ventana Cúpula',
-    detail: '10 minutos mirando la Tierra',
+    label: 'Cupola window',
+    detail: '10 minutes watching Earth',
     points: 7,
     opens: 'recreation',
-    done: 'Tomate 10 minutos en la Cúpula para el Overview Effect.',
+    done: 'You took 10 minutes in the Cupola for the Overview Effect.',
   },
 ];
 
-/** Actividades del panel de recreación (además del sudoku). */
+/** Activities inside the recreation panel (besides the sudoku). */
 export const ACTIVITIES = [
   {
     id: 'cupola',
     icon: '🌍',
-    title: 'Cúpula · Overview Effect',
-    text: 'Diez minutos mirando la Tierra. Baja el pulso y ordena las ideas.',
+    title: 'Cupola · Overview Effect',
+    text: 'Ten minutes watching Earth. It lowers your pulse and clears your head.',
     missionId: 'cupola',
   },
   {
     id: 'breath',
     icon: '🫁',
-    title: 'Respiración guiada',
-    text: 'Inhalá 4 segundos, exhalá 6. Dos minutos alcanzan para cambiar el tono.',
+    title: 'Guided breathing',
+    text: 'Inhale for 4 seconds, exhale for 6. Two minutes are enough to change your tone.',
     missionId: 'breath',
   },
   {
     id: 'snack',
     icon: '🍎',
-    title: 'Pausa de colación',
-    text: 'Una ración balanceada de tus reservas y volvé al tablero con energía.',
+    title: 'Snack break',
+    text: 'One balanced ration from your stores and back to the board with energy.',
     missionId: 'snack',
   },
 ];
 
-/** Sudoku de recreo (4x4). 0 = celda vacía. */
+/** Recreation sudoku (4x4). 0 = empty cell. */
 export const SUDOKU = {
   solution: [
     [1, 2, 3, 4],
@@ -351,9 +352,9 @@ export const SUDOKU = {
   ],
 };
 
-/** Historial de ejemplo para la bitácora. */
+/** Sample history for the logbook. */
 export const LOG_SEED = [
-  { time: '06:12', text: 'Chequeo matinal completo: 6 indicadores registrados.', icon: '🩺' },
-  { time: '05:40', text: '16.º amanecer del ciclo. Exposición lumínica alta detectada.', icon: '🌅' },
-  { time: '23:58', text: 'Sueño registrado: 5.3 h · eficiencia 70%.', icon: '😴' },
+  { time: '06:12', text: 'Full morning check-in: 6 indicators recorded.', icon: '🩺' },
+  { time: '05:40', text: '16th sunrise of the cycle. High light exposure detected.', icon: '🌅' },
+  { time: '23:58', text: 'Sleep logged: 5.3 h · 70% efficiency.', icon: '😴' },
 ];

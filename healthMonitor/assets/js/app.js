@@ -1,5 +1,5 @@
 /* =====================================================================
-   MONITOREO GAMIFICADO · lógica de la demo (sin backend, sin storage)
+   GAMIFIED MONITORING · demo logic (no backend, no storage)
    ===================================================================== */
 
 import {
@@ -15,6 +15,9 @@ import {
 import { createAvatar } from './avatar.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
+
+/* ---------- etiquetas cortas de la escala --------------------------- */
+const SHORT_STEP = ['OPT', 'OPT', 'MILD', 'CAUT.', 'ALERT', 'CRIT.'];
 
 /* ---------- formato de valores ------------------------------------- */
 const FMT = {
@@ -46,7 +49,7 @@ const state = {
 const avatar = createAvatar($('#avatarWrap'));
 
 /* =====================================================================
-   RESOLUCIÓN DEL ESCENARIO
+   SCENARIO RESOLUTION
    ===================================================================== */
 function scenarioById(id) {
   return SCENARIOS.find((s) => s.id === id) ?? SCENARIOS[0];
@@ -131,7 +134,7 @@ function updateGauges(result) {
     $('.gauge__fill', card).style.width = `${level.risk}%`;
     card.setAttribute(
       'aria-label',
-      `${ind.name}: ${text}, estado ${level.label}. Ver detalle y acción recomendada.`,
+      `${ind.name}: ${text}, ${level.label}. View details and the recommended action.`,
     );
   });
 }
@@ -154,11 +157,11 @@ function animateNumber(el, to) {
 }
 
 function globalLabel(step) {
-  if (step >= 5) return 'Crítico';
-  if (step >= 4) return 'Alerta';
-  if (step >= 3) return 'Precaución';
-  if (step >= 2) return 'Leve';
-  return 'Óptimo';
+  if (step >= 5) return 'Critical';
+  if (step >= 4) return 'Alert';
+  if (step >= 3) return 'Caution';
+  if (step >= 2) return 'Mild';
+  return 'Optimal';
 }
 
 function updateBoard(result) {
@@ -194,7 +197,7 @@ function updateBoard(result) {
 
   $('#worstText').textContent = `${worst.ind.name} · ${worst.text}`;
   $('#streakValue').textContent =
-    score >= 85 ? '7 días' : score >= 65 ? '4 días' : score >= 45 ? '2 días' : '0 días';
+    score >= 85 ? '7 days' : score >= 65 ? '4 days' : score >= 45 ? '2 days' : '0 days';
   $('#alertBadge').style.background = level.chip;
   $('#alertButton').classList.toggle('is-alarm', maxStep >= 4);
   document.body.dataset.severity = String(maxStep);
@@ -205,7 +208,7 @@ function refreshBoard() {
 }
 
 /* =====================================================================
-   NOTIFICACIÓN (informativa / advertencia)
+   NOTIFICATION (informational / warning)
    ===================================================================== */
 function showNotification(result, { auto = true } = {}) {
   const { worst } = result;
@@ -224,7 +227,7 @@ function showNotification(result, { auto = true } = {}) {
   const badge = $('#notifyBadge');
   badge.textContent = kind === 'warn' ? '!' : 'i';
   badge.className = `notify__badge is-${kind}`;
-  $('#notifyKind').textContent = kind === 'warn' ? 'advertencia' : 'informativa';
+  $('#notifyKind').textContent = kind === 'warn' ? 'warning' : 'informational';
   $('#notifyText').textContent = text;
   $('#notifyPortrait').src = `assets/img/${portrait}`;
   $('#notifyIndicator').textContent = worst.ind.name;
@@ -257,7 +260,7 @@ function renderMissions() {
     btn.type = 'button';
     btn.className = `mission${done ? ' is-done' : ''}`;
     btn.disabled = done;
-    btn.title = done ? 'Misión completada' : `${mission.detail} · +${mission.points} de bienestar`;
+    btn.title = done ? 'Mission complete' : `${mission.detail} · +${mission.points} wellness`;
     btn.innerHTML = `
       <span class="mission__icon" aria-hidden="true">${mission.icon}</span>
       <span class="mission__text">
@@ -278,7 +281,7 @@ function completeMission(id) {
   if (!mission || state.missions.has(id)) return false;
   state.missions.add(id);
   renderMissions();
-  addLog(`Misión completada · ${mission.label} (+${mission.points} de bienestar). ${mission.done}`, mission.icon);
+  addLog(`Mission complete · ${mission.label} (+${mission.points} wellness). ${mission.done}`, mission.icon);
   refreshBoard();
   updateRecreationScore();
   return true;
@@ -287,7 +290,7 @@ function completeMission(id) {
 function onMissionClick(mission) {
   if (state.missions.has(mission.id)) return;
   if (mission.opens === 'log') {
-    openLog('Nota de la misión «Anotar en bitácora»: ');
+    openLog('Note for the "Note in logbook" mission: ');
     return;
   }
   if (mission.opens === 'recreation') {
@@ -298,7 +301,7 @@ function onMissionClick(mission) {
 }
 
 /* =====================================================================
-   RECREACIÓN · SUDOKU
+   RECREATION · SUDOKU
    ===================================================================== */
 function initSudoku() {
   state.sudoku = {
@@ -352,7 +355,7 @@ function renderSudoku() {
       cell.disabled = s.given[r][c] || s.solved;
       cell.setAttribute(
         'aria-label',
-        `Fila ${r + 1}, columna ${c + 1}${value ? `: ${value}` : ': vacía'}`,
+        `Row ${r + 1}, column ${c + 1}${value ? `: ${value}` : ': empty'}`,
       );
       cell.addEventListener('click', () => {
         if (s.solved) return;
@@ -375,7 +378,7 @@ function sudokuInput(value) {
   if (complete) {
     s.solved = true;
     s.selected = null;
-    $('#sudokuStatus').textContent = '¡Resuelto! +4 de bienestar';
+    $('#sudokuStatus').textContent = 'Solved! +4 wellness';
     completeMission('sudoku');
   }
   renderSudoku();
@@ -383,7 +386,7 @@ function sudokuInput(value) {
 
 function resetSudoku() {
   initSudoku();
-  $('#sudokuStatus').textContent = '4 × 4 · completá las casillas vacías';
+  $('#sudokuStatus').textContent = '4 × 4 · fill in the empty cells';
   renderSudoku();
 }
 
@@ -402,7 +405,7 @@ function buildActivities() {
         <p>${activity.text}</p>
       </div>
       <button class="simbtn ${done ? 'simbtn--ghost' : 'simbtn--ok'} activity__btn" type="button" ${done ? 'disabled' : ''}>
-        ${done ? 'Hecho' : 'Hacer'}
+        ${done ? 'Done' : 'Do it'}
       </button>`;
     article.querySelector('button').addEventListener('click', () => {
       completeMission(activity.missionId);
@@ -415,12 +418,12 @@ function buildActivities() {
 function updateRecreationScore() {
   const el = $('#recreationScore');
   if (!el) return;
-  el.querySelector('b').textContent = `${currentScore()}/100 · ${state.missions.size}/${MISSIONS.length} misiones`;
+  el.querySelector('b').textContent = `${currentScore()}/100 · ${state.missions.size}/${MISSIONS.length} missions`;
 }
 
 function openRecreation(focus = 'sudoku') {
   if (!state.sudoku) initSudoku();
-  if (!state.sudoku.solved) $('#sudokuStatus').textContent = '4 × 4 · completá las casillas vacías';
+  if (!state.sudoku.solved) $('#sudokuStatus').textContent = '4 × 4 · fill in the empty cells';
   renderSudoku();
   buildSudokuPad();
   buildActivities();
@@ -432,10 +435,10 @@ function openRecreation(focus = 'sudoku') {
 }
 
 /* =====================================================================
-   BITÁCORA
+   LOGBOOK
    ===================================================================== */
 function timeNow() {
-  return new Date().toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', hour12: false });
+  return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
 }
 
 function addLog(text, icon = '📝', audio = null) {
@@ -466,7 +469,7 @@ function renderLog() {
     list.append(li);
   });
 
-  $('#logCount').textContent = `${state.log.length} registros`;
+  $('#logCount').textContent = `${state.log.length} entries`;
 }
 
 function setRecStatus(message) {
@@ -494,13 +497,13 @@ function saveEntry() {
   const text = $('#entryText').value.trim();
   const audio = state.pendingAudio;
   if (!text && !audio) {
-    setRecStatus('Escribí algo o grabá una nota antes de guardar.');
+    setRecStatus('Write something or record a note before saving.');
     return;
   }
-  addLog(text || 'Nota de voz en la bitácora.', '📝', audio?.url ?? null);
+  addLog(text || 'Voice note in the logbook.', '📝', audio?.url ?? null);
   resetComposer();
   completeMission('log');
-  setRecStatus('Entrada guardada en la bitácora.');
+  setRecStatus('Entry saved to the logbook.');
 }
 
 async function toggleRecording() {
@@ -543,7 +546,7 @@ async function toggleRecording() {
       audio.src = url;
       const label = document.createElement('span');
       label.className = 'composer__status';
-      label.textContent = `Nota de voz · ${seconds}s`;
+      label.textContent = `Voice note · ${seconds}s`;
       playback.append(audio, label);
 
       btn.textContent = 'Grabar nota';
@@ -552,15 +555,15 @@ async function toggleRecording() {
     });
 
     recorder.start();
-    btn.textContent = '■ Detener';
+    btn.textContent = 'Stop';
     btn.classList.add('is-recording');
-    setRecStatus('Grabando 0s…');
+    setRecStatus('Recording 0s…');
     state.recTimer = window.setInterval(() => {
       const seconds = Math.round((Date.now() - state.recStart) / 1000);
-      setRecStatus(`Grabando ${seconds}s…`);
+      setRecStatus(`Recording ${seconds}s…`);
     }, 500);
   } catch {
-    setRecStatus('No pudimos acceder al micrófono (permiso o dispositivo).');
+    setRecStatus('Could not access the microphone (permission or device).');
   }
 }
 
@@ -655,7 +658,7 @@ function openDetail(indicatorId) {
   $('#detailChip').style.background = level.chip;
   $('#detailWhy').textContent = ind.why;
   $('#detailAction').textContent = ind.action;
-  $('#detailScaleNote').textContent = `Dato de prueba ${step + 1} de 6 · ${level.label}`;
+  $('#detailScaleNote').textContent = `Test data ${step + 1} of 6 · ${level.label}`;
 
   const scale = $('#detailScale');
   scale.replaceChildren();
@@ -668,7 +671,7 @@ function openDetail(indicatorId) {
     col.innerHTML = `
       <span class="scale__value">${FMT[ind.id](raw)}</span>
       <span class="scale__bar"></span>
-      <span class="scale__label">${s.label}</span>`;
+      <span class="scale__label">${SHORT_STEP[i]}</span>`;
     scale.append(col);
   });
 
@@ -704,7 +707,7 @@ function applyScenario(id, { reason, silent = false } = {}) {
    ===================================================================== */
 function startClock() {
   const tick = () => {
-    $('#clockTime').textContent = new Date().toLocaleTimeString('es-AR', {
+    $('#clockTime').textContent = new Date().toLocaleTimeString([], {
       hour: '2-digit',
       minute: '2-digit',
       second: '2-digit',
