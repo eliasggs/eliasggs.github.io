@@ -1,4 +1,4 @@
-# Spaceholder · gamified health monitoring demo
+# ORION Habitat · gamified health monitoring demo
 
 Static demo (no backend, no database, no build step) of a health monitoring panel with the look
 of **The Sims 2** menus: an avatar with moods, six clinical gauges, notifications that change
