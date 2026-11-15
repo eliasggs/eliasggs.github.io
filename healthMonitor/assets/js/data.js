@@ -1,6 +1,6 @@
 /* =====================================================================
    DATOS DE LA SIMULACIÓN
-   Fuente de escenarios y umbrales: EscenariosYTreshholds.md
+   Fuente de escenarios y umbrales: docs/escenarios-y-umbrales.md
    Todo el contenido clínico está en español (es-AR).
    ===================================================================== */
 
@@ -14,7 +14,12 @@ export const STEPS = [
   { key: 'critico', label: 'Crítico', emoji: '😰', c1: '#ff7a68', c2: '#bf1414', risk: 100, chip: '#bf1414' },
 ];
 
-/** Cada indicador declara sus 6 datos de prueba, su unidad y su contenido clínico. */
+/**
+ * Cada indicador declara sus 6 datos de prueba, su unidad y su contenido clínico.
+ * `info`    → notificación informativa (i): consejo, sin urgencia.
+ * `warning` → notificación de advertencia (!): acción inmediata, sin alarmismo.
+ * En ambos textos `{v}` se reemplaza por la lectura actual.
+ */
 export const INDICATORS = [
   {
     id: 'bp',
@@ -24,7 +29,11 @@ export const INDICATORS = [
     device: 'HMS CHeCS',
     unit: 'mmHg',
     levels: ['116/75', '119/78', '126/82', '135/87', '144/92', '154/99'],
-    push: 'Un pequeño recordatorio para chequear cómo va tu presión hoy.',
+    info:
+      'Tu presión está en rango. Mantené la hidratación y sumá unos minutos de respiración profunda hoy.',
+    warning:
+      'Tu presión llegó a {v}. Acción inmediata: sentate, aflojá los hombros, respirá lento durante 5 ' +
+      'minutos y repetí la medición. Si no baja, avisá al equipo médico; no hace falta correr.',
     why:
       'En el espacio los líquidos del cuerpo se mueven hacia la cabeza y el corazón trabaja distinto ' +
       'para adaptarse, por eso es clave mantenerla a raya. ¿Estuviste con mucha carga de trabajo hoy?',
@@ -40,7 +49,11 @@ export const INDICATORS = [
     device: 'ECG Holter · Bio-Monitor',
     unit: 'bpm / ms',
     levels: ['70 / 68', '74 / 62', '88 / 45', '99 / 31', '108 / 21', '118 / 14'],
-    push: 'Tu pulso está un poquito activo; ¿tomémonos un momento para respirar?',
+    info:
+      'Tu pulso está tranquilo y la HRV en buen nivel. Una pausa breve de respiración ayuda a sostenerlo.',
+    warning:
+      'Tu FC/HRV marcó {v}: el cuerpo está acumulando fatiga. Acción inmediata: 2 minutos de respiración ' +
+      '4-6, sin cafeína y sin esfuerzo físico hasta el próximo control.',
     why:
       'La HRV mide la variabilidad de la frecuencia cardíaca y es el indicador por excelencia de cómo ' +
       'funciona tu sistema nervioso autónomo (el simpático de «lucha o huida» y el parasimpático de ' +
@@ -56,7 +69,10 @@ export const INDICATORS = [
     device: 'Analizador i-STAT',
     unit: 'mg/dL',
     levels: ['92', '85', '76', '69', '63', '58'],
-    push: 'Tus niveles de glucosa sugieren que podrías darte un gusto con una colación.',
+    info: 'Glucosa en rango. Si vas a entrenar, sumá una colación de tus raciones antes.',
+    warning:
+      'Glucosa en {v}. Acción inmediata: comé una ración de carbohidrato ahora, sentate y volvé a medir ' +
+      'en 15 minutos.',
     why:
       'La glucosa es el combustible favorito y más veloz del cerebro y los músculos. En microgravedad el ' +
       'cuerpo gasta energía de forma distinta, y los picos altos sostenidos (>140 mg/dL) también ponen a ' +
@@ -72,7 +88,10 @@ export const INDICATORS = [
     device: 'ThermoLab',
     unit: '°C',
     levels: ['37.0', '37.2', '37.6', '38.0', '38.4', '38.9'],
-    push: 'Notamos una leve variación térmica; recordá mantenerte bien hidratado.',
+    info: 'Temperatura estable. Si el módulo está caluroso, hidratate un poco más de lo habitual.',
+    warning:
+      'Temperatura en {v}. Acción inmediata: hidratate, salí del esfuerzo intenso y repetí la medición en ' +
+      '30 minutos. Si sigue subiendo, contactá al equipo médico.',
     why:
       'Sin gravedad ni corrientes de aire naturales al cuerpo le cuesta un poco más liberar calor, y la ' +
       'temperatura suele subir ligeramente. Valores altos pueden indicar infección o sobrecalentamiento.',
@@ -87,7 +106,10 @@ export const INDICATORS = [
     device: 'Actiwatch',
     unit: 'h · eficiencia',
     levels: ['8.1 h · 91%', '7.7 h · 88%', '6.9 h · 82%', '6.1 h · 77%', '5.3 h · 70%', '4.4 h · 61%'],
-    push: 'El descanso de anoche fue corto; ¿buscamos un hueco para recargar hoy?',
+    info: 'Dormiste bien. Mantené el horario de descanso y evitá pantallas antes de entrar a la cabina.',
+    warning:
+      'Dormiste {v}. Acción inmediata: bajá la luz de la cabina, hacé 10 minutos sin pantallas y avisá ' +
+      'si el cansancio sigue en el próximo turno.',
     why:
       'Las horas de sueño de calidad son fundamentales para consolidar la memoria, reparar los músculos y ' +
       'mantener los reflejos alerta en un entorno donde vemos 16 amaneceres al día. ¿Es posible que haya ' +
@@ -104,7 +126,10 @@ export const INDICATORS = [
     device: 'PANAS · Bitácora',
     unit: 'PA / NA',
     levels: ['44 / 11', '40 / 13', '33 / 19', '27 / 25', '21 / 31', '15 / 39'],
-    push: 'Te sentíamos un poco cargado; ¿te gustaría dar una vuelta por la Cúpula?',
+    info: 'Tu ánimo está en buen nivel. Diez minutos en la Cúpula ayudan a sostenerlo.',
+    warning:
+      'Hoy te notamos más cargado ({v}). Acción inmediata: 10 minutos en la Cúpula, tu música favorita o ' +
+      'una PPC con Tierra. No es urgente, pero no lo dejes pasar.',
     why:
       'Estar lejos de casa y en un espacio cerrado es un desafío enorme para cualquiera, y cuidar tu mente ' +
       'es tan importante como entrenar tus músculos.',
@@ -117,7 +142,6 @@ export const INDICATORS = [
 /**
  * Escenarios seleccionables desde el botón (!).
  * `values` fija el paso de severidad y el texto exacto de cada indicador.
- * Si un indicador no se especifica, toma el texto de su paso en `INDICATORS`.
  */
 export const SCENARIOS = [
   {
@@ -234,6 +258,97 @@ export const MOODS = {
     intensity: 'critical',
     portrait: 'avatar-tired-portrait.webp',
   },
+};
+
+/**
+ * Misiones gamificadas que suben el índice de bienestar.
+ * `opens` indica qué panel abre la misión; si no tiene, se completa con un click.
+ */
+export const MISSIONS = [
+  {
+    id: 'breath',
+    icon: '🫁',
+    label: 'Respiración guiada',
+    detail: '2 minutos de respiración 4-6',
+    points: 8,
+    done: 'Hiciste 2 minutos de respiración guiada (4-6).',
+  },
+  {
+    id: 'snack',
+    icon: '🍎',
+    label: 'Colación balanceada',
+    detail: 'Una ración de tus reservas',
+    points: 6,
+    done: 'Registraste una colación balanceada de tus raciones.',
+  },
+  {
+    id: 'log',
+    icon: '📝',
+    label: 'Anotar en bitácora',
+    detail: 'Escribí o grabá una entrada',
+    points: 5,
+    opens: 'log',
+    done: 'Escribiste una entrada en la bitácora.',
+  },
+  {
+    id: 'sudoku',
+    icon: '🧩',
+    label: 'Sudoku a bordo',
+    detail: 'Completá el tablero de recreo',
+    points: 4,
+    opens: 'recreation',
+    done: 'Resolviste el sudoku de recreo.',
+  },
+  {
+    id: 'cupola',
+    icon: '🌍',
+    label: 'Ventana Cúpula',
+    detail: '10 minutos mirando la Tierra',
+    points: 7,
+    opens: 'recreation',
+    done: 'Tomate 10 minutos en la Cúpula para el Overview Effect.',
+  },
+];
+
+/** Actividades del panel de recreación (además del sudoku). */
+export const ACTIVITIES = [
+  {
+    id: 'cupola',
+    icon: '🌍',
+    title: 'Cúpula · Overview Effect',
+    text: 'Diez minutos mirando la Tierra. Baja el pulso y ordena las ideas.',
+    missionId: 'cupola',
+  },
+  {
+    id: 'breath',
+    icon: '🫁',
+    title: 'Respiración guiada',
+    text: 'Inhalá 4 segundos, exhalá 6. Dos minutos alcanzan para cambiar el tono.',
+    missionId: 'breath',
+  },
+  {
+    id: 'snack',
+    icon: '🍎',
+    title: 'Pausa de colación',
+    text: 'Una ración balanceada de tus reservas y volvé al tablero con energía.',
+    missionId: 'snack',
+  },
+];
+
+/** Sudoku de recreo (4x4). 0 = celda vacía. */
+export const SUDOKU = {
+  solution: [
+    [1, 2, 3, 4],
+    [3, 4, 1, 2],
+    [2, 3, 4, 1],
+    [4, 1, 2, 3],
+  ],
+  puzzle: [
+    [1, 0, 0, 4],
+    [0, 4, 1, 0],
+    [0, 3, 4, 0],
+    [4, 0, 0, 3],
+  ],
 };
 
 /** Historial de ejemplo para la bitácora. */

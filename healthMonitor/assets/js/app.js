@@ -2,7 +2,16 @@
    MONITOREO GAMIFICADO · lógica de la demo (sin backend, sin storage)
    ===================================================================== */
 
-import { INDICATORS, SCENARIOS, STEPS, DEFAULT_SCENARIO, LOG_SEED } from './data.js';
+import {
+  INDICATORS,
+  SCENARIOS,
+  STEPS,
+  DEFAULT_SCENARIO,
+  LOG_SEED,
+  MISSIONS,
+  ACTIVITIES,
+  SUDOKU,
+} from './data.js';
 import { createAvatar } from './avatar.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -26,11 +35,19 @@ const state = {
   lastScore: null,
   notifyTimer: 0,
   deepLinkApplied: false,
+  missions: new Set(),
+  pendingAudio: null,
+  recorder: null,
+  recStart: 0,
+  recTimer: 0,
+  sudoku: null,
 };
 
 const avatar = createAvatar($('#avatarWrap'));
 
-/* ---------- resolución del escenario ------------------------------- */
+/* =====================================================================
+   RESOLUCIÓN DEL ESCENARIO
+   ===================================================================== */
 function scenarioById(id) {
   return SCENARIOS.find((s) => s.id === id) ?? SCENARIOS[0];
 }
@@ -52,12 +69,23 @@ function resolve(scenario) {
 
   const maxStep = Math.max(...items.map((i) => i.step));
   const avgRisk = items.reduce((acc, i) => acc + i.level.risk, 0) / items.length;
-  const score = Math.max(4, Math.min(100, Math.round(100 - avgRisk * 0.92)));
+  const base = Math.max(4, Math.min(100, Math.round(100 - avgRisk * 0.92)));
   const worst = items.reduce((a, b) => (b.step > a.step ? b : a), items[0]);
-  return { scenario, items, maxStep, score, worst };
+  return { scenario, items, maxStep, base, worst };
 }
 
-/* ---------- gauges -------------------------------------------------- */
+function missionBonus() {
+  return MISSIONS.filter((m) => state.missions.has(m.id)).reduce((acc, m) => acc + m.points, 0);
+}
+
+function currentScore() {
+  const res = resolve(scenarioById(state.scenarioId));
+  return Math.max(4, Math.min(100, res.base + missionBonus()));
+}
+
+/* =====================================================================
+   GAUGES
+   ===================================================================== */
 function buildGauges() {
   const host = $('#gauges');
   host.replaceChildren();
@@ -108,7 +136,9 @@ function updateGauges(result) {
   });
 }
 
-/* ---------- tablero general --------------------------------------- */
+/* =====================================================================
+   TABLERO GENERAL
+   ===================================================================== */
 function animateNumber(el, to) {
   const from = Number(el.dataset.value ?? 0);
   el.dataset.value = to;
@@ -132,9 +162,10 @@ function globalLabel(step) {
 }
 
 function updateBoard(result) {
-  const { scenario, maxStep, score, worst } = result;
+  const { scenario, maxStep, worst } = result;
   const level = STEPS[maxStep];
   const label = globalLabel(maxStep);
+  const score = Math.max(4, Math.min(100, result.base + missionBonus()));
 
   $('#topStateEmoji').textContent = scenario.emoji;
   $('#topStateName').textContent = scenario.name;
@@ -153,10 +184,9 @@ function updateBoard(result) {
   }
   state.lastScore = score;
 
-  const plumbob = $('#plumbobWell');
-  plumbob.style.setProperty('--plumb-a', level.c1);
-  plumbob.style.setProperty('--plumb-b', level.c2);
-  plumbob.dataset.level = String(maxStep);
+  const badge = $('#nasaBadge');
+  badge.style.setProperty('--ring', level.chip);
+  badge.dataset.level = String(maxStep);
 
   const chip = $('#globalChip');
   chip.textContent = label;
@@ -170,9 +200,19 @@ function updateBoard(result) {
   document.body.dataset.severity = String(maxStep);
 }
 
-/* ---------- notificación estilo Sims ------------------------------ */
+function refreshBoard() {
+  updateBoard(resolve(scenarioById(state.scenarioId)));
+}
+
+/* =====================================================================
+   NOTIFICACIÓN (informativa / advertencia)
+   ===================================================================== */
 function showNotification(result, { auto = true } = {}) {
   const { worst } = result;
+  const kind = worst.step >= 3 ? 'warn' : 'info';
+  const template = kind === 'warn' ? worst.ind.warning : worst.ind.info;
+  const text = template.replace('{v}', worst.text);
+
   const mood = scenarioById(state.scenarioId).mood;
   const portrait =
     mood === 'calmo' || mood === 'atento'
@@ -180,7 +220,12 @@ function showNotification(result, { auto = true } = {}) {
       : 'avatar-tired-portrait.webp';
 
   const notify = $('#notify');
-  $('#notifyText').textContent = worst.ind.push;
+  notify.dataset.kind = kind;
+  const badge = $('#notifyBadge');
+  badge.textContent = kind === 'warn' ? '!' : 'i';
+  badge.className = `notify__badge is-${kind}`;
+  $('#notifyKind').textContent = kind === 'warn' ? 'advertencia' : 'informativa';
+  $('#notifyText').textContent = text;
   $('#notifyPortrait').src = `assets/img/${portrait}`;
   $('#notifyIndicator').textContent = worst.ind.name;
   notify.dataset.indicator = worst.ind.id;
@@ -199,14 +244,202 @@ function hideNotification() {
   $('#notify').classList.remove('is-open');
 }
 
-/* ---------- bitácora ---------------------------------------------- */
-function addLog(text, icon = '📝') {
-  const time = new Date().toLocaleTimeString('es-AR', {
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: false,
+/* =====================================================================
+   MISIONES
+   ===================================================================== */
+function renderMissions() {
+  const host = $('#missionsList');
+  host.replaceChildren();
+
+  MISSIONS.forEach((mission) => {
+    const done = state.missions.has(mission.id);
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `mission${done ? ' is-done' : ''}`;
+    btn.disabled = done;
+    btn.title = done ? 'Misión completada' : `${mission.detail} · +${mission.points} de bienestar`;
+    btn.innerHTML = `
+      <span class="mission__icon" aria-hidden="true">${mission.icon}</span>
+      <span class="mission__text">
+        <b>${mission.label}</b>
+        <small>${mission.detail}</small>
+      </span>
+      <span class="mission__pts">+${mission.points}</span>
+      <span class="mission__check" aria-hidden="true">${done ? '✓' : ''}</span>`;
+    btn.addEventListener('click', () => onMissionClick(mission));
+    host.append(btn);
   });
-  state.log.unshift({ time, text, icon });
+
+  $('#missionsCount').textContent = `${state.missions.size}/${MISSIONS.length}`;
+}
+
+function completeMission(id) {
+  const mission = MISSIONS.find((m) => m.id === id);
+  if (!mission || state.missions.has(id)) return false;
+  state.missions.add(id);
+  renderMissions();
+  addLog(`Misión completada · ${mission.label} (+${mission.points} de bienestar). ${mission.done}`, mission.icon);
+  refreshBoard();
+  updateRecreationScore();
+  return true;
+}
+
+function onMissionClick(mission) {
+  if (state.missions.has(mission.id)) return;
+  if (mission.opens === 'log') {
+    openLog('Nota de la misión «Anotar en bitácora»: ');
+    return;
+  }
+  if (mission.opens === 'recreation') {
+    openRecreation(mission.id === 'sudoku' ? 'sudoku' : 'cupola');
+    return;
+  }
+  completeMission(mission.id);
+}
+
+/* =====================================================================
+   RECREACIÓN · SUDOKU
+   ===================================================================== */
+function initSudoku() {
+  state.sudoku = {
+    grid: SUDOKU.puzzle.map((row) => [...row]),
+    given: SUDOKU.puzzle.map((row) => row.map((v) => v !== 0)),
+    selected: null,
+    solved: false,
+  };
+}
+
+function buildSudokuPad() {
+  const pad = $('#sudokuPad');
+  pad.replaceChildren();
+  [1, 2, 3, 4].forEach((n) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'sudoku__num';
+    b.textContent = String(n);
+    b.setAttribute('aria-label', `Escribir ${n}`);
+    b.addEventListener('click', () => sudokuInput(n));
+    pad.append(b);
+  });
+  const clear = document.createElement('button');
+  clear.type = 'button';
+  clear.className = 'sudoku__num sudoku__num--clear';
+  clear.textContent = '⌫';
+  clear.setAttribute('aria-label', 'Borrar casilla');
+  clear.addEventListener('click', () => sudokuInput(0));
+  pad.append(clear);
+}
+
+function renderSudoku() {
+  const s = state.sudoku;
+  if (!s) return;
+  const board = $('#sudokuBoard');
+  board.replaceChildren();
+
+  for (let r = 0; r < 4; r += 1) {
+    for (let c = 0; c < 4; c += 1) {
+      const value = s.grid[r][c];
+      const cell = document.createElement('button');
+      cell.type = 'button';
+      cell.className = 'sudoku__cell';
+      if (s.given[r][c]) cell.classList.add('is-given');
+      if (!s.given[r][c] && value !== 0 && value !== SUDOKU.solution[r][c]) cell.classList.add('is-wrong');
+      if (!s.given[r][c] && value !== 0 && value === SUDOKU.solution[r][c]) cell.classList.add('is-ok');
+      if (s.selected && s.selected.r === r && s.selected.c === c) cell.classList.add('is-selected');
+      if (c === 1) cell.classList.add('box-right');
+      if (r === 1) cell.classList.add('box-bottom');
+      cell.textContent = value === 0 ? '' : String(value);
+      cell.disabled = s.given[r][c] || s.solved;
+      cell.setAttribute(
+        'aria-label',
+        `Fila ${r + 1}, columna ${c + 1}${value ? `: ${value}` : ': vacía'}`,
+      );
+      cell.addEventListener('click', () => {
+        if (s.solved) return;
+        s.selected = { r, c };
+        renderSudoku();
+      });
+      board.append(cell);
+    }
+  }
+}
+
+function sudokuInput(value) {
+  const s = state.sudoku;
+  if (!s || s.solved || !s.selected) return;
+  const { r, c } = s.selected;
+  if (s.given[r][c]) return;
+  s.grid[r][c] = value;
+
+  const complete = s.grid.every((row, ri) => row.every((v, ci) => v === SUDOKU.solution[ri][ci]));
+  if (complete) {
+    s.solved = true;
+    s.selected = null;
+    $('#sudokuStatus').textContent = '¡Resuelto! +4 de bienestar';
+    completeMission('sudoku');
+  }
+  renderSudoku();
+}
+
+function resetSudoku() {
+  initSudoku();
+  $('#sudokuStatus').textContent = '4 × 4 · completá las casillas vacías';
+  renderSudoku();
+}
+
+function buildActivities() {
+  const host = $('#activitiesList');
+  host.replaceChildren();
+
+  ACTIVITIES.forEach((activity) => {
+    const done = state.missions.has(activity.missionId);
+    const article = document.createElement('article');
+    article.className = `activity${done ? ' is-done' : ''}`;
+    article.innerHTML = `
+      <span class="activity__icon" aria-hidden="true">${activity.icon}</span>
+      <div class="activity__text">
+        <b>${activity.title}</b>
+        <p>${activity.text}</p>
+      </div>
+      <button class="simbtn ${done ? 'simbtn--ghost' : 'simbtn--ok'} activity__btn" type="button" ${done ? 'disabled' : ''}>
+        ${done ? 'Hecho' : 'Hacer'}
+      </button>`;
+    article.querySelector('button').addEventListener('click', () => {
+      completeMission(activity.missionId);
+      buildActivities();
+    });
+    host.append(article);
+  });
+}
+
+function updateRecreationScore() {
+  const el = $('#recreationScore');
+  if (!el) return;
+  el.querySelector('b').textContent = `${currentScore()}/100 · ${state.missions.size}/${MISSIONS.length} misiones`;
+}
+
+function openRecreation(focus = 'sudoku') {
+  if (!state.sudoku) initSudoku();
+  if (!state.sudoku.solved) $('#sudokuStatus').textContent = '4 × 4 · completá las casillas vacías';
+  renderSudoku();
+  buildSudokuPad();
+  buildActivities();
+  updateRecreationScore();
+  openModal('recreationModal');
+  if (focus === 'sudoku') {
+    window.setTimeout(() => $('#sudokuBoard')?.focus?.({ preventScroll: true }), 220);
+  }
+}
+
+/* =====================================================================
+   BITÁCORA
+   ===================================================================== */
+function timeNow() {
+  return new Date().toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', hour12: false });
+}
+
+function addLog(text, icon = '📝', audio = null) {
+  state.log.unshift({ time: timeNow(), text, icon, audio });
   state.log = state.log.slice(0, 40);
   renderLog();
 }
@@ -214,6 +447,7 @@ function addLog(text, icon = '📝') {
 function renderLog() {
   const list = $('#logList');
   list.replaceChildren();
+
   state.log.forEach((entry) => {
     const li = document.createElement('li');
     li.className = 'log__item';
@@ -221,12 +455,118 @@ function renderLog() {
       <span class="log__icon" aria-hidden="true">${entry.icon}</span>
       <span class="log__time">${entry.time}</span>
       <span class="log__text">${entry.text}</span>`;
+    if (entry.audio) {
+      const audio = document.createElement('audio');
+      audio.controls = true;
+      audio.preload = 'none';
+      audio.src = entry.audio;
+      audio.className = 'log__audio';
+      li.querySelector('.log__text').append(audio);
+    }
     list.append(li);
   });
+
   $('#logCount').textContent = `${state.log.length} registros`;
 }
 
-/* ---------- modales ------------------------------------------------ */
+function setRecStatus(message) {
+  $('#recStatus').textContent = message;
+}
+
+function resetComposer() {
+  $('#entryText').value = '';
+  state.pendingAudio = null;
+  $('#recPlayback').hidden = true;
+  $('#recPlayback').replaceChildren();
+  setRecStatus('');
+  $('#recordBtn').textContent = 'Grabar nota';
+  $('#recordBtn').classList.remove('is-recording');
+}
+
+function openLog(prefill = '') {
+  renderLog();
+  if (prefill) $('#entryText').value = prefill;
+  openModal('logModal');
+  window.setTimeout(() => $('#entryText')?.focus({ preventScroll: true }), 220);
+}
+
+function saveEntry() {
+  const text = $('#entryText').value.trim();
+  const audio = state.pendingAudio;
+  if (!text && !audio) {
+    setRecStatus('Escribí algo o grabá una nota antes de guardar.');
+    return;
+  }
+  addLog(text || 'Nota de voz en la bitácora.', '📝', audio?.url ?? null);
+  resetComposer();
+  completeMission('log');
+  setRecStatus('Entrada guardada en la bitácora.');
+}
+
+async function toggleRecording() {
+  const btn = $('#recordBtn');
+
+  if (state.recorder && state.recorder.state === 'recording') {
+    state.recorder.stop();
+    clearInterval(state.recTimer);
+    return;
+  }
+  if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
+    setRecStatus('Este navegador no permite grabar audio.');
+    return;
+  }
+
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    const chunks = [];
+    const recorder = new MediaRecorder(stream);
+    state.recorder = recorder;
+    state.recStart = Date.now();
+
+    recorder.addEventListener('dataavailable', (event) => {
+      if (event.data.size) chunks.push(event.data);
+    });
+
+    recorder.addEventListener('stop', () => {
+      stream.getTracks().forEach((track) => track.stop());
+      clearInterval(state.recTimer);
+      const blob = new Blob(chunks, { type: recorder.mimeType || 'audio/webm' });
+      const url = URL.createObjectURL(blob);
+      const seconds = Math.max(1, Math.round((Date.now() - state.recStart) / 1000));
+      state.pendingAudio = { url, seconds };
+
+      const playback = $('#recPlayback');
+      playback.hidden = false;
+      playback.replaceChildren();
+      const audio = document.createElement('audio');
+      audio.controls = true;
+      audio.src = url;
+      const label = document.createElement('span');
+      label.className = 'composer__status';
+      label.textContent = `Nota de voz · ${seconds}s`;
+      playback.append(audio, label);
+
+      btn.textContent = 'Grabar nota';
+      btn.classList.remove('is-recording');
+      setRecStatus('Nota lista. Guardala cuando quieras.');
+    });
+
+    recorder.start();
+    btn.textContent = '■ Detener';
+    btn.classList.add('is-recording');
+    setRecStatus('Grabando 0s…');
+    state.recTimer = window.setInterval(() => {
+      const seconds = Math.round((Date.now() - state.recStart) / 1000);
+      setRecStatus(`Grabando ${seconds}s…`);
+    }, 500);
+  } catch {
+    setRecStatus('No pudimos acceder al micrófono (permiso o dispositivo).');
+  }
+}
+
+/* =====================================================================
+   MODALES
+   ===================================================================== */
 let lastFocus = null;
 
 function openModal(id) {
@@ -244,6 +584,10 @@ function openModal(id) {
 function closeModal(id) {
   const modal = id ? document.getElementById(id) : document.querySelector('.modal.is-open');
   if (!modal) return;
+  if (modal.id === 'logModal' && state.recorder?.state === 'recording') {
+    state.recorder.stop();
+    clearInterval(state.recTimer);
+  }
   modal.classList.remove('is-open');
   document.body.classList.remove('has-modal');
   document.getElementById('alertButton')?.setAttribute('aria-expanded', 'false');
@@ -253,7 +597,9 @@ function closeModal(id) {
   lastFocus?.focus?.({ preventScroll: true });
 }
 
-/* ---------- selector de estados (!) -------------------------------- */
+/* =====================================================================
+   SELECTOR DE ESTADOS
+   ===================================================================== */
 function buildScenarioCards() {
   const grid = $('#statesGrid');
   grid.replaceChildren();
@@ -292,7 +638,9 @@ function markActiveScenario() {
   });
 }
 
-/* ---------- detalle de indicador ---------------------------------- */
+/* =====================================================================
+   DETALLE DE INDICADOR
+   ===================================================================== */
 function openDetail(indicatorId) {
   const result = resolve(scenarioById(state.scenarioId));
   const item = result.items.find((i) => i.ind.id === indicatorId);
@@ -307,7 +655,6 @@ function openDetail(indicatorId) {
   $('#detailChip').style.background = level.chip;
   $('#detailWhy').textContent = ind.why;
   $('#detailAction').textContent = ind.action;
-  $('#detailPush').textContent = ind.push;
   $('#detailScaleNote').textContent = `Dato de prueba ${step + 1} de 6 · ${level.label}`;
 
   const scale = $('#detailScale');
@@ -326,14 +673,16 @@ function openDetail(indicatorId) {
   });
 
   $('#detailLogBtn').onclick = () => {
-    addLog(`Revisaste ${ind.name}: ${text} (${level.label}). ${ind.action}`, ind.icon);
     closeModal('detailModal');
+    openLog(`${ind.name}: ${text} (${level.label}). `);
   };
 
   openModal('detailModal');
 }
 
-/* ---------- aplicar escenario -------------------------------------- */
+/* =====================================================================
+   APLICAR ESCENARIO
+   ===================================================================== */
 function applyScenario(id, { reason, silent = false } = {}) {
   const scenario = scenarioById(id);
   state.scenarioId = scenario.id;
@@ -350,7 +699,9 @@ function applyScenario(id, { reason, silent = false } = {}) {
   }
 }
 
-/* ---------- reloj --------------------------------------------------- */
+/* =====================================================================
+   RELOJ
+   ===================================================================== */
 function startClock() {
   const tick = () => {
     $('#clockTime').textContent = new Date().toLocaleTimeString('es-AR', {
@@ -364,7 +715,9 @@ function startClock() {
   window.setInterval(tick, 1000);
 }
 
-/* ---------- layout -------------------------------------------------- */
+/* =====================================================================
+   LAYOUT
+   ===================================================================== */
 function syncLayout() {
   const hud = document.querySelector('.hud');
   if (!hud) return;
@@ -372,7 +725,9 @@ function syncLayout() {
   if (h > 0) document.documentElement.style.setProperty('--hud-h', `${h}px`);
 }
 
-/* ---------- eventos ------------------------------------------------ */
+/* =====================================================================
+   EVENTOS
+   ===================================================================== */
 function wireEvents() {
   $('#alertButton').addEventListener('click', () => {
     markActiveScenario();
@@ -390,14 +745,12 @@ function wireEvents() {
     }
   });
 
-  $('#logButton').addEventListener('click', () => {
-    renderLog();
-    openModal('logModal');
-  });
-
-  $('#logAddBtn').addEventListener('click', () => {
-    addLog('Registraste un control manual en la bitácora.', '✍️');
-  });
+  $('#logButton').addEventListener('click', () => openLog());
+  $('#sudokuButton').addEventListener('click', () => openRecreation('sudoku'));
+  $('#recreationDone').addEventListener('click', () => closeModal('recreationModal'));
+  $('#sudokuReset').addEventListener('click', resetSudoku);
+  $('#recordBtn').addEventListener('click', toggleRecording);
+  $('#saveEntry').addEventListener('click', saveEntry);
 
   $('#resetScenario').addEventListener('click', () => {
     applyScenario(DEFAULT_SCENARIO, { reason: 'Escenario predeterminado restablecido.' });
@@ -417,6 +770,24 @@ function wireEvents() {
       closeModal();
       return;
     }
+
+    const target = event.target;
+    const typing =
+      /^(INPUT|TEXTAREA|SELECT)$/.test(target?.tagName ?? '') || target?.isContentEditable;
+    if (typing) return;
+
+    const recreationOpen = $('#recreationModal')?.classList.contains('is-open');
+    if (recreationOpen) {
+      if (/^[1-4]$/.test(event.key)) {
+        sudokuInput(Number(event.key));
+        event.preventDefault();
+      } else if (event.key === 'Backspace' || event.key === 'Delete') {
+        sudokuInput(0);
+        event.preventDefault();
+      }
+      return;
+    }
+
     if (event.altKey || event.ctrlKey || event.metaKey) return;
     const n = Number(event.key);
     if (n >= 1 && n <= SCENARIOS.length) {
@@ -428,7 +799,9 @@ function wireEvents() {
   });
 }
 
-/* ---------- arranque ------------------------------------------------ */
+/* =====================================================================
+   ARRANQUE
+   ===================================================================== */
 function readDeepLink() {
   const params = new URLSearchParams(window.location.search);
   const scenarioParam = params.get('estado');
@@ -436,7 +809,11 @@ function readDeepLink() {
     state.scenarioId = scenarioParam;
     state.deepLinkApplied = true;
   }
-  return { openParam: params.get('open'), indicatorParam: params.get('indicador') };
+  return {
+    openParam: params.get('open'),
+    indicatorParam: params.get('indicador'),
+    missionParam: params.get('mision'),
+  };
 }
 
 function init() {
@@ -444,7 +821,9 @@ function init() {
 
   buildGauges();
   buildScenarioCards();
+  renderMissions();
   renderLog();
+  buildActivities();
   startClock();
   wireEvents();
 
@@ -458,17 +837,24 @@ function init() {
   window.addEventListener('resize', () => requestAnimationFrame(syncLayout));
   document.fonts?.ready?.then(syncLayout);
 
-  const wantsModal = Boolean(link.openParam || link.indicatorParam);
+  const wantsModal = Boolean(link.openParam || link.indicatorParam || link.missionParam);
   if (!wantsModal) {
     window.setTimeout(() => showNotification(result), 850);
   }
 
-  // enlaces para compartir: ?estado=critico&open=states | &indicador=sleep
+  // enlaces para compartir: ?estado=critico&open=states | &indicador=sleep | &open=sudoku | &mision=breath
   window.setTimeout(() => {
     if (link.openParam === 'states') openModal('statesModal');
-    else if (link.openParam === 'log') openModal('logModal');
+    else if (link.openParam === 'log') openLog();
+    else if (link.openParam === 'sudoku' || link.openParam === 'recreation') openRecreation('sudoku');
     else if (link.indicatorParam) openDetail(link.indicatorParam);
+    else if (link.missionParam) {
+      const mission = MISSIONS.find((m) => m.id === link.missionParam);
+      if (mission) onMissionClick(mission);
+    }
   }, 160);
 }
+
+
 
 init();

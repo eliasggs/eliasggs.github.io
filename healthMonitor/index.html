@@ -4,9 +4,9 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Hábitat ORION · Monitoreo gamificado de salud</title>
-<meta name="description" content="Demo estática de un sistema gamificado de monitoreo de salud estilo Sims 2: avatar animado, gauges por indicador y escenarios seleccionables." />
+<meta name="description" content="Demo estática de un sistema gamificado de monitoreo de salud estilo Sims 2: avatar animado, gauges por indicador, misiones y actividades de recreación." />
 <meta name="theme-color" content="#17416e" />
-<link rel="icon" href="assets/img/plumbob.svg" type="image/svg+xml" />
+<link rel="icon" href="assets/img/nasa-mark.svg" type="image/svg+xml" />
 <link rel="preload" as="image" href="assets/img/avatar-tired.webp" />
 <link rel="stylesheet" href="assets/css/style.css" />
 </head>
@@ -24,7 +24,7 @@
 <!-- ============ BARRA SUPERIOR ============ -->
 <header class="topbar">
   <div class="brand">
-    <span class="plumbob" id="brandPlumbob" aria-hidden="true"></span>
+    <img class="brand__mark" src="assets/img/nasa-mark.svg" alt="Insignia NASA" />
     <div class="brand__text">
       <strong>Hábitat ORION</strong>
       <span>monitoreo gamificado de salud</span>
@@ -47,7 +47,10 @@
       <span class="clock__time" id="clockTime">00:00:00</span>
       <span class="clock__day">DÍA 087 · ÓRBITA BAJA</span>
     </div>
-    <button class="roundbtn" id="logButton" type="button" aria-label="Abrir bitácora">
+    <button class="roundbtn" id="sudokuButton" type="button" aria-label="Abrir actividades de recreación y sudoku" aria-haspopup="dialog">
+      <img src="assets/img/sudoku-button.webp" alt="" />
+    </button>
+    <button class="roundbtn" id="logButton" type="button" aria-label="Abrir bitácora" aria-haspopup="dialog">
       <img src="assets/img/log-button.webp" alt="" />
     </button>
   </div>
@@ -88,11 +91,14 @@
     </div>
   </div>
 
-  <aside class="notify" id="notify" aria-live="polite">
-    <span class="notify__info" aria-hidden="true">i</span>
+  <aside class="notify" id="notify" data-kind="warn" aria-live="polite">
+    <span class="notify__badge is-warn" id="notifyBadge" aria-hidden="true">!</span>
     <img class="notify__portrait" id="notifyPortrait" src="assets/img/avatar-tired-portrait.webp" alt="Retrato del comandante" />
     <div class="notify__body">
-      <span class="notify__from" id="notifyIndicator">Sueño</span>
+      <span class="notify__from">
+        <span id="notifyIndicator">Sueño</span> ·
+        <span id="notifyKind">advertencia</span>
+      </span>
       <p class="notify__text" id="notifyText">El descanso de anoche fue corto; ¿buscamos un hueco para recargar hoy?</p>
       <button class="simbtn simbtn--ok" id="btnNotifyOk" type="button">OK</button>
     </div>
@@ -109,18 +115,30 @@
     <div class="gauges" id="gauges"></div>
   </section>
 
-  <aside class="wellness" aria-label="Índice de bienestar">
-    <div class="wellness__head">
-      <span class="plumbob plumbob--big" id="plumbobWell" aria-hidden="true"></span>
-      <div class="wellness__scorewrap">
-        <span class="wellness__label">Índice de bienestar</span>
-        <span class="wellness__score"><strong id="scoreValue">58</strong><span>/100</span></span>
+  <aside class="wellness" aria-label="Índice de bienestar y misiones">
+    <div class="wellness__main">
+      <div class="wellness__head">
+        <span class="nasa-badge" id="nasaBadge" aria-hidden="true">
+          <img src="assets/img/nasa-mark.svg" alt="" />
+        </span>
+        <div class="wellness__scorewrap">
+          <span class="wellness__label">Índice de bienestar</span>
+          <span class="wellness__score"><strong id="scoreValue">58</strong><span>/100</span></span>
+        </div>
+      </div>
+      <div class="wellness__rows">
+        <div class="wellness__row"><span>Riesgo global</span><b class="chip chip--sm" id="globalChip">Alerta</b></div>
+        <div class="wellness__row wellness__row--wide"><span>Peor indicador</span><b id="worstText">Sueño · 5.3 h · 70%</b></div>
+        <div class="wellness__row"><span>Racha de cuidado</span><b id="streakValue">2 días</b></div>
       </div>
     </div>
-    <div class="wellness__rows">
-      <div class="wellness__row"><span>Riesgo global</span><b class="chip chip--sm" id="globalChip">Alerta</b></div>
-      <div class="wellness__row wellness__row--wide"><span>Peor indicador</span><b id="worstText">Sueño · 5.3 h · 70%</b></div>
-      <div class="wellness__row"><span>Racha de cuidado</span><b id="streakValue">2 días</b></div>
+
+    <div class="missions">
+      <div class="missions__head">
+        <span>Misiones</span>
+        <b id="missionsCount">0/5</b>
+      </div>
+      <div class="missions__list" id="missionsList"></div>
     </div>
   </aside>
 </footer>
@@ -184,16 +202,11 @@
         <h3>Acción recomendada</h3>
         <p id="detailAction"></p>
       </section>
-
-      <section class="detail__block detail__block--push">
-        <h3>Notificación push</h3>
-        <p id="detailPush"></p>
-      </section>
     </div>
 
     <footer class="modal__foot">
       <button class="simbtn simbtn--ghost" type="button" data-close>Cerrar</button>
-      <button class="simbtn simbtn--ok" type="button" id="detailLogBtn">Registrar en bitácora</button>
+      <button class="simbtn simbtn--ok" type="button" id="detailLogBtn">Anotar en bitácora</button>
     </footer>
   </div>
 </div>
@@ -208,6 +221,17 @@
     </header>
 
     <div class="modal__body">
+      <div class="composer">
+        <label class="composer__label" for="entryText">Nueva entrada</label>
+        <textarea id="entryText" rows="2" maxlength="400" placeholder="Escribí qué pasó hoy: cómo te sentís, qué pensamientos se repiten, una idea para mañana…"></textarea>
+        <div class="composer__row">
+          <button class="simbtn simbtn--ghost composer__rec" id="recordBtn" type="button">Grabar nota</button>
+          <span class="composer__status" id="recStatus" role="status"></span>
+          <button class="simbtn simbtn--ok" id="saveEntry" type="button">Guardar</button>
+        </div>
+        <div class="composer__playback" id="recPlayback" hidden></div>
+      </div>
+
       <div class="log__head">
         <span>Registro de chequeos y eventos</span>
         <span class="log__count" id="logCount">3 registros</span>
@@ -217,7 +241,46 @@
 
     <footer class="modal__foot">
       <button class="simbtn simbtn--ghost" type="button" data-close>Cerrar</button>
-      <button class="simbtn simbtn--ok" type="button" id="logAddBtn">Registrar control manual</button>
+    </footer>
+  </div>
+</div>
+
+<!-- ============ MODAL: ACTIVIDADES DE RECREACIÓN ============ -->
+<div class="modal" id="recreationModal" hidden>
+  <div class="modal__backdrop"></div>
+  <div class="modal__panel modal__panel--wide" role="dialog" aria-modal="true" aria-labelledby="recreationTitle">
+    <header class="panel__title">
+      <h2 id="recreationTitle">Actividades de recreación</h2>
+      <button class="panel__x" type="button" data-close aria-label="Cerrar">✕</button>
+    </header>
+
+    <div class="modal__body recreation">
+      <section class="sudoku-panel" aria-label="Sudoku de a bordo">
+        <div class="sudoku__head">
+          <h3>Sudoku de a bordo</h3>
+          <span class="sudoku__status" id="sudokuStatus">4 × 4 · completá las casillas vacías</span>
+        </div>
+        <div class="sudoku" id="sudokuBoard"></div>
+        <div class="sudoku__pad" id="sudokuPad"></div>
+        <div class="sudoku__foot">
+          <span class="sudoku__hint">Click en una casilla y elegí 1–4 (también con el teclado).</span>
+          <button class="simbtn simbtn--ghost" id="sudokuReset" type="button">Reiniciar</button>
+        </div>
+      </section>
+
+      <aside class="activities" aria-label="Otras pausas">
+        <h3>Otras pausas</h3>
+        <div id="activitiesList"></div>
+        <div class="activities__score" id="recreationScore">
+          <span>Índice de bienestar</span>
+          <b>57/100 · 0/5 misiones</b>
+        </div>
+      </aside>
+    </div>
+
+    <footer class="modal__foot">
+      <button class="simbtn simbtn--ghost" type="button" data-close>Cerrar</button>
+      <button class="simbtn simbtn--ok" type="button" id="recreationDone">Volver al panel</button>
     </footer>
   </div>
 </div>

@@ -136,39 +136,6 @@ body[data-severity="4"] .scene__alarm { opacity: 0.28; }
   color: #b9d7f4;
 }
 
-/* plumbob */
-.plumbob {
-  --plumb-a: #b9ff9d;
-  --plumb-b: #2aa444;
-  position: relative;
-  width: 18px;
-  height: 27px;
-  flex: none;
-  filter: drop-shadow(0 0 7px rgba(130, 255, 150, 0.55));
-  animation: plumbIdle 6.5s ease-in-out infinite;
-  transform-origin: 50% 60%;
-}
-.plumbob::before,
-.plumbob::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
-}
-.plumbob::before {
-  background: linear-gradient(180deg, #f2ffe8 0%, var(--plumb-a) 38%, var(--plumb-b) 100%);
-}
-.plumbob::after {
-  inset: 0 0 0 50%;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 60%);
-  mix-blend-mode: screen;
-}
-.plumbob--big { width: 40px; height: 60px; animation-duration: 7.5s; }
-
-@keyframes plumbIdle {
-  0%, 100% { transform: rotate(-5deg) scale(1); }
-  50% { transform: rotate(5deg) scale(1.05); }
-}
 
 .topstate {
   display: flex;
@@ -569,7 +536,7 @@ body[data-severity="4"] .scene__alarm { opacity: 0.28; }
 }
 .notify.is-open { opacity: 1; transform: none; pointer-events: auto; }
 
-.notify__info {
+.notify__badge {
   position: absolute;
   top: -12px;
   left: -12px;
@@ -1123,14 +1090,6 @@ body[data-severity="4"] .scene__alarm { opacity: 0.28; }
   box-shadow: inset 0 1px 0 #fff;
 }
 .detail__block--action h3 { color: #8a6205; }
-.detail__block--push {
-  padding: 9px 12px;
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.55);
-  border: 1.5px dashed rgba(40, 85, 130, 0.35);
-}
-.detail__block--push p { font-style: italic; color: #2b4e73; }
-
 /* bitácora */
 .log__head {
   display: flex;
@@ -1278,4 +1237,456 @@ body[data-severity="4"] .scene__alarm { opacity: 0.28; }
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
   }
+}
+
+/* =====================================================================
+   V2 · insignia NASA, misiones, notificaciones (i)/(!), sudoku y bitácora
+   ===================================================================== */
+
+/* ---------- marca NASA ---------- */
+.brand__mark {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  flex: none;
+  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.55));
+}
+
+.nasa-badge {
+  --ring: #2f9e3f;
+  position: relative;
+  width: 42px;
+  height: 42px;
+  flex: none;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.35));
+}
+.nasa-badge img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  display: block;
+}
+.nasa-badge::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--ring), 0 0 14px var(--ring);
+  opacity: 0.85;
+  pointer-events: none;
+  transition: box-shadow 0.4s ease;
+}
+.nasa-badge[data-level="5"]::after { animation: alarmPulse 2.4s ease-in-out infinite; }
+
+/* ---------- tarjeta de bienestar + misiones ---------- */
+.wellness {
+  width: 392px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 182px;
+  gap: 10px;
+  align-items: stretch;
+}
+
+.wellness__main {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.wellness__head { gap: 9px; }
+.wellness__score strong { font-size: 30px; }
+.wellness__label { font-size: 7.6px; letter-spacing: 0.12em; }
+.wellness__rows { margin-top: auto; }
+
+.missions {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding-left: 10px;
+  border-left: 1px solid rgba(24, 56, 92, 0.22);
+}
+.missions__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #2c527c;
+}
+.missions__head b { font-size: 9px; color: #16406c; }
+
+.missions__list {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.mission {
+  display: grid;
+  grid-template-columns: 13px minmax(0, 1fr) auto 12px;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 5px;
+  border-radius: 7px;
+  border: 1px solid rgba(26, 62, 100, 0.32);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(220, 235, 250, 0.55)),
+    linear-gradient(180deg, #f4faff, #dceafa);
+  cursor: pointer;
+  text-align: left;
+  transition: transform 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+}
+.mission:hover:not(:disabled) {
+  border-color: #2f6fae;
+  transform: translateX(1px);
+  box-shadow: 0 2px 6px rgba(10, 40, 70, 0.25);
+}
+.mission:focus-visible { outline: 2px solid #ffcf4d; outline-offset: 1px; }
+.mission.is-done {
+  cursor: default;
+  border-color: #6aa34a;
+  background: linear-gradient(180deg, #e4f6da, #c8e9ba);
+}
+.mission__icon { font-size: 10px; line-height: 1; }
+.mission__text { display: flex; flex-direction: column; min-width: 0; line-height: 1.12; }
+.mission__text b {
+  font-size: 9px;
+  font-weight: 800;
+  color: #153a60;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mission__text small {
+  font-size: 7.5px;
+  color: #4a6d92;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mission__pts {
+  font-size: 8px;
+  font-weight: 800;
+  color: #1e7a3c;
+  letter-spacing: 0.02em;
+}
+.mission.is-done .mission__pts { color: #4a6d92; }
+.mission__check {
+  width: 12px;
+  height: 12px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid rgba(26, 62, 100, 0.5);
+  background: rgba(255, 255, 255, 0.65);
+  font-size: 8px;
+  font-weight: 800;
+  color: #fff;
+  line-height: 1;
+}
+.mission.is-done .mission__check { background: #4f9f34; border-color: #2f6b1f; }
+
+/* ---------- notificación informativa / advertencia ---------- */
+.notify__badge.is-info {
+  color: #123a63;
+  background: linear-gradient(180deg, #ffffff, #cfe2f6);
+}
+.notify__badge.is-warn {
+  color: #fff;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0) 52%),
+    linear-gradient(180deg, #ffd15c, #e8811a);
+  border-color: #6d3a06;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.35);
+}
+.notify[data-kind="warn"] {
+  border-color: #7a3d0a;
+  box-shadow:
+    0 14px 30px rgba(2, 10, 24, 0.5),
+    inset 0 2px 0 rgba(255, 255, 255, 0.22),
+    0 0 0 2px rgba(255, 170, 60, 0.35);
+}
+.notify[data-kind="warn"] .notify__from { color: #a4560b; }
+.notify[data-kind="warn"] .notify__from span:last-child { font-weight: 800; }
+
+/* ---------- bitácora: compositor de entradas ---------- */
+.composer {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  margin-bottom: 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.55);
+  border: 1.5px solid rgba(40, 85, 130, 0.3);
+}
+.composer__label {
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #2d5989;
+}
+.composer textarea {
+  width: 100%;
+  resize: vertical;
+  min-height: 56px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1.5px solid rgba(30, 70, 115, 0.4);
+  background: linear-gradient(180deg, #ffffff, #f1f7ff);
+  box-shadow: inset 0 2px 4px rgba(20, 55, 95, 0.12);
+  font: 12.5px/1.45 var(--ui);
+  color: #16324f;
+  outline: none;
+}
+.composer textarea:focus {
+  border-color: #2f6fae;
+  box-shadow: 0 0 0 3px rgba(90, 160, 230, 0.25), inset 0 2px 4px rgba(20, 55, 95, 0.1);
+}
+.composer__row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.composer__row .simbtn { padding: 6px 12px; font-size: 10px; }
+.composer__row .simbtn--ok { margin-left: auto; }
+.composer__status { font-size: 10px; color: #3d5f85; }
+.composer__playback { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.composer__playback audio { height: 30px; }
+.composer__rec::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #c9392c;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.7), inset 0 1px 1px rgba(0, 0, 0, 0.3);
+  flex: none;
+}
+.composer__rec.is-recording::before { background: #ffffff; box-shadow: 0 0 0 2px rgba(120, 20, 12, 0.5); }
+.composer__rec.is-recording {
+  color: #fff;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0) 50%),
+    linear-gradient(180deg, #ff9b8e, #c9392c);
+  border-color: #6d1f16;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.35);
+  animation: recPulse 1.3s ease-in-out infinite;
+}
+@keyframes recPulse {
+  0%, 100% { filter: brightness(1); }
+  50% { filter: brightness(1.18); }
+}
+.log__list { max-height: 31vh; }
+.log__audio { display: block; margin-top: 4px; height: 30px; max-width: 260px; width: 100%; }
+
+/* ---------- recreación: sudoku + pausas ---------- */
+.recreation {
+  display: grid;
+  grid-template-columns: 320px minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.sudoku-panel { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.sudoku__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.sudoku__head h3,
+.activities h3 {
+  margin: 0;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #2d5989;
+}
+.sudoku__status { font-size: 9.5px; color: #3d5f85; }
+
+.sudoku {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 3px;
+  padding: 5px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #dfeefc, #b9d6f2);
+  border: 2px solid var(--edge);
+  box-shadow: inset 0 1px 0 #fff, 0 4px 10px rgba(5, 20, 40, 0.3);
+}
+.sudoku__cell {
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  font-size: 22px;
+  font-weight: 800;
+  color: #0d2744;
+  border-radius: 6px;
+  border: 1.5px solid rgba(24, 56, 92, 0.35);
+  background: linear-gradient(180deg, #ffffff, #eaf4ff);
+  cursor: pointer;
+  transition: background 0.12s ease, transform 0.1s ease;
+  font-variant-numeric: tabular-nums;
+}
+.sudoku__cell:hover:not(:disabled) { background: linear-gradient(180deg, #ffffff, #d9ecff); }
+.sudoku__cell.is-given {
+  background: linear-gradient(180deg, #dbe9f8, #b6d1ec);
+  color: #1b3f6b;
+  cursor: default;
+}
+.sudoku__cell.is-selected {
+  outline: 3px solid #ffcf4d;
+  outline-offset: -2px;
+}
+.sudoku__cell.is-wrong {
+  color: #a71d12;
+  background: linear-gradient(180deg, #ffe6e2, #ffc6bd);
+}
+.sudoku__cell.is-ok { color: #1e7a3c; }
+.sudoku__cell.box-right { border-right: 3px solid var(--edge); }
+.sudoku__cell.box-bottom { border-bottom: 3px solid var(--edge); }
+.sudoku__cell:focus-visible { outline: 3px solid #ffcf4d; outline-offset: -2px; }
+
+.sudoku__pad { display: flex; gap: 6px; }
+.sudoku__num {
+  flex: 1;
+  height: 34px;
+  font-size: 15px;
+  font-weight: 800;
+  color: #12314f;
+  border-radius: 8px;
+  border: 1.5px solid rgba(24, 56, 92, 0.5);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0) 55%),
+    linear-gradient(180deg, #f2f9ff, #c7dff6);
+  box-shadow: inset 0 -4px 8px rgba(30, 70, 120, 0.18), 0 2px 4px rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+}
+.sudoku__num:hover { filter: brightness(1.06); }
+.sudoku__num:active { transform: translateY(1px); }
+.sudoku__num--clear { flex: 0 0 44px; font-size: 16px; }
+
+.sudoku__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.sudoku__hint { font-size: 9px; color: #4a6d92; }
+.sudoku__foot .simbtn { padding: 5px 10px; font-size: 9.5px; }
+
+.activities {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding-left: 16px;
+  border-left: 1px solid rgba(24, 56, 92, 0.22);
+}
+.activity {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+  padding: 8px 9px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.5);
+  border: 1.5px solid rgba(40, 85, 130, 0.28);
+}
+.activity.is-done {
+  background: linear-gradient(180deg, #e7f7de, #cfecc2);
+  border-color: #7cb35a;
+}
+.activity__icon { font-size: 18px; }
+.activity__text b { display: block; font-size: 11.5px; color: #143354; }
+.activity__text p { margin: 2px 0 0; font-size: 10px; line-height: 1.35; color: #3d5f85; }
+.activity__btn { padding: 6px 12px; font-size: 9.5px; min-width: 64px; }
+
+.activities__score {
+  margin-top: auto;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 9px;
+  border: 1.5px dashed rgba(40, 85, 130, 0.45);
+  background: rgba(255, 255, 255, 0.4);
+}
+.activities__score span {
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #2c527c;
+}
+.activities__score b { font-size: 12px; color: #10324f; }
+
+/* ---------- ajustes responsive ---------- */
+@media (max-width: 1240px) {
+  .wellness { width: 362px; grid-template-columns: minmax(0, 1fr) 170px; }
+  .mission__text small { display: none; }
+  .mission__text b { font-size: 8.6px; }
+}
+
+@media (max-width: 1120px) {
+  .wellness { width: 344px; grid-template-columns: minmax(0, 1fr) 158px; }
+  .recreation { grid-template-columns: 290px minmax(0, 1fr); }
+}
+
+@media (max-width: 760px) {
+  .brand__mark { width: 24px; height: 24px; }
+  .topbar__meta { gap: 6px; }
+  .roundbtn { width: 34px; height: 34px; }
+
+  .wellness {
+    width: auto;
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .missions {
+    padding-left: 0;
+    border-left: 0;
+    border-top: 1px dashed rgba(24, 56, 92, 0.25);
+    padding-top: 8px;
+  }
+  .mission__text small { display: block; }
+  .nasa-badge { width: 40px; height: 40px; }
+
+  .recreation { grid-template-columns: 1fr; gap: 14px; }
+  .activities {
+    padding-left: 0;
+    border-left: 0;
+    border-top: 1px dashed rgba(24, 56, 92, 0.25);
+    padding-top: 12px;
+  }
+  .log__list { max-height: 24vh; }
+  .composer__row .simbtn { flex: 1 1 auto; }
+  .composer__row .simbtn--ok { margin-left: 0; }
+}
+
+@media (max-width: 430px) {
+  .clock { display: none; }
+  .brand__text strong { font-size: 11px; }
+}
+
+@media (max-width: 760px) {
+  .sudoku { max-width: 100%; }
+  .sudoku-panel { max-width: 300px; margin: 0 auto; }
+  .sudoku__cell { font-size: 19px; }
 }

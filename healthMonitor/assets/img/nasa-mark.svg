@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Insignia NASA">
+  <defs>
+    <radialGradient id="nasa-sphere" cx="34%" cy="24%" r="86%">
+      <stop offset="0" stop-color="#4a8ad0"/>
+      <stop offset="0.42" stop-color="#1f5199"/>
+      <stop offset="1" stop-color="#081a3c"/>
+    </radialGradient>
+    <linearGradient id="nasa-red" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#c62a20"/>
+      <stop offset="0.55" stop-color="#e5432f"/>
+      <stop offset="1" stop-color="#f0574a"/>
+    </linearGradient>
+    <clipPath id="nasa-disc">
+      <circle cx="64" cy="64" r="60"/>
+    </clipPath>
+  </defs>
+
+  <circle cx="64" cy="64" r="60" fill="url(#nasa-sphere)"/>
+
+  <g clip-path="url(#nasa-disc)">
+    <!-- vector rojo -->
+    <path d="M-2 96 C 38 82 76 70 130 50" fill="none" stroke="url(#nasa-red)" stroke-width="19" stroke-linecap="round"/>
+
+    <!-- estrellas -->
+    <g fill="#ffffff">
+      <path d="M22 34 l2.4 5.4 5.4 2.4 -5.4 2.4 -2.4 5.4 -2.4 -5.4 -5.4 -2.4 5.4 -2.4z"/>
+      <path d="M104 26 l2.8 6.2 6.2 2.8 -6.2 2.8 -2.8 6.2 -2.8 -6.2 -6.2 -2.8 6.2 -2.8z"/>
+      <path d="M100 96 l2 4.4 4.4 2 -4.4 2 -2 4.4 -2 -4.4 -4.4 -2 4.4 -2z"/>
+      <circle cx="46" cy="22" r="2"/>
+      <circle cx="72" cy="16" r="1.5"/>
+      <circle cx="116" cy="74" r="1.7"/>
+      <circle cx="16" cy="60" r="1.5"/>
+      <circle cx="66" cy="106" r="1.7"/>
+      <circle cx="30" cy="16" r="1.3"/>
+    </g>
+
+    <!-- órbita -->
+    <ellipse cx="64" cy="66" rx="58" ry="29" fill="none" stroke="#ffffff" stroke-width="2.6"
+             transform="rotate(-17 64 66)"/>
+    <ellipse cx="64" cy="66" rx="58" ry="29" fill="none" stroke="#ffffff" stroke-width="1"
+             transform="rotate(-17 64 66)" opacity="0.5" stroke-dasharray="1 6"/>
+  </g>
+
+  <circle cx="64" cy="64" r="60" fill="none" stroke="#0b2a58" stroke-width="3"/>
+
+  <!-- wordmark simplificado -->
+  <text x="64" y="75" text-anchor="middle"
+        font-family="'Trebuchet MS', 'Segoe UI', Verdana, sans-serif"
+        font-size="33" font-weight="bold" letter-spacing="2"
+        fill="#0a1f45" stroke="#0a1f45" stroke-width="3.5" stroke-linejoin="round"
+        paint-order="stroke">NASA</text>
+  <text x="64" y="75" text-anchor="middle"
+        font-family="'Trebuchet MS', 'Segoe UI', Verdana, sans-serif"
+        font-size="33" font-weight="bold" letter-spacing="2"
+        fill="#ffffff">NASA</text>
+</svg>
