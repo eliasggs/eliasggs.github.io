@@ -1,0 +1,1439 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#123f3b">
+  <meta name="description" content="Consultá las devoluciones y correcciones de tu proyecto de capacitación ingresando tu CUIT.">
+  <title>Devoluciones de capacitaciones · MiPre</title>
+  <style>
+    :root {
+      --ink: #1d2d2a;
+      --ink-soft: #3d504b;
+      --muted: #687973;
+      --paper: #f5f1e8;
+      --surface: #fffdf8;
+      --surface-soft: #f9f7f0;
+      --brand: #123f3b;
+      --brand-deep: #0b2f2c;
+      --brand-soft: #e4efea;
+      --accent: #d9783d;
+      --accent-deep: #a95527;
+      --accent-soft: #fbe7d6;
+      --line: #dddcd1;
+      --line-strong: #c5cdc4;
+      --ok: #17634d;
+      --ok-soft: #e4f3ec;
+      --review: #9a4d25;
+      --review-soft: #fce9dc;
+      --danger: #a33d2b;
+      --danger-soft: #fcebe6;
+      --shadow: 0 18px 55px rgba(32, 56, 50, .08);
+      --serif: Georgia, "Times New Roman", serif;
+      --sans: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 7% 10%, rgba(217, 120, 61, .10), transparent 29rem),
+        radial-gradient(circle at 95% 83%, rgba(18, 63, 59, .10), transparent 29rem),
+        var(--paper);
+      font-family: var(--sans);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    body.modal-open { overflow: hidden; }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    button:disabled { cursor: wait; opacity: .65; }
+    [hidden] { display: none !important; }
+    ::selection { background: var(--accent-soft); color: var(--ink); }
+    :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+    .shell { width: min(1120px, calc(100% - 44px)); margin-inline: auto; }
+    .icon { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; line-height: 0; }
+    .icon svg { display: block; }
+    .skip-link {
+      position: fixed; top: 10px; left: 10px; z-index: 100;
+      transform: translateY(-180%); background: var(--brand); color: #fff;
+      padding: 10px 16px; border-radius: 10px; font-weight: 700; text-decoration: none;
+    }
+    .skip-link:focus { transform: translateY(0); }
+
+    /* Encabezado */
+    .site-header { padding: 26px 0 12px; }
+    .header-row { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    .brand {
+      display: inline-flex; align-items: center; gap: 11px; padding: 0; border: 0;
+      background: transparent; color: var(--brand); border-radius: 8px;
+    }
+    .brand-mark {
+      width: 37px; height: 37px; display: inline-flex; align-items: center; justify-content: center;
+      border-radius: 11px; background: var(--brand); color: #fffdf8;
+      font-family: var(--serif); font-size: 1.36rem; font-weight: 700; line-height: 1;
+      box-shadow: 0 5px 12px rgba(18, 63, 59, .19);
+    }
+    .brand-word { font-family: var(--serif); font-size: 1.55rem; font-weight: 700; letter-spacing: -.025em; line-height: 1; }
+    .brand-word span { color: var(--accent); }
+    .header-note {
+      display: none; margin-left: 12px; padding-left: 17px; border-left: 1px solid var(--line-strong);
+      color: var(--muted); font-size: .79rem; font-weight: 600; letter-spacing: .085em; line-height: 1.35; text-transform: uppercase;
+    }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+      min-height: 44px; padding: 9px 16px; border-radius: 12px; border: 1px solid transparent;
+      font-weight: 700; line-height: 1.25; text-decoration: none;
+      transition: background-color .18s ease, border-color .18s ease, color .18s ease, transform .18s ease, box-shadow .18s ease;
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn-quiet { border-color: var(--line-strong); background: rgba(255, 253, 248, .55); color: var(--brand); font-size: .91rem; }
+    .btn-quiet:hover { border-color: var(--brand); background: var(--surface); }
+    .btn-primary {
+      min-height: 50px; padding: 11px 22px; color: #fffef9; background: var(--brand);
+      box-shadow: 0 8px 18px rgba(18, 63, 59, .17);
+    }
+    .btn-primary:hover { background: var(--brand-deep); transform: translateY(-1px); box-shadow: 0 11px 23px rgba(18, 63, 59, .22); }
+    .btn-outline { border-color: var(--line-strong); background: var(--surface); color: var(--brand); font-size: .91rem; }
+    .btn-outline:hover { border-color: var(--brand); background: #fff; }
+    .btn-text { min-height: 40px; padding: 8px 4px; border: 0; background: transparent; color: var(--brand); font-size: .92rem; text-decoration: underline; text-decoration-color: rgba(18, 63, 59, .3); text-underline-offset: 4px; }
+    .btn-text:hover { text-decoration-color: var(--brand); }
+
+    /* Inicio */
+    main { flex: 1; }
+    .search-layout {
+      display: grid; grid-template-columns: minmax(0, 1.14fr) minmax(330px, .78fr);
+      align-items: center; gap: clamp(42px, 7vw, 94px); padding: 50px 0 78px;
+    }
+    .eyebrow {
+      display: flex; align-items: center; gap: 10px; margin: 0 0 18px;
+      color: var(--brand); font-size: .755rem; font-weight: 800; letter-spacing: .145em; line-height: 1.4; text-transform: uppercase;
+    }
+    .eyebrow::before { content: ""; width: 25px; height: 2px; border-radius: 2px; background: var(--accent); }
+    .search-title {
+      max-width: 690px; margin: 0 0 23px; font-family: var(--serif); font-weight: 500;
+      font-size: clamp(2.86rem, 5.45vw, 4.95rem); letter-spacing: -.044em; line-height: 1.025; text-wrap: balance;
+    }
+    .search-title em { color: var(--brand); font-style: italic; }
+    .lead { max-width: 560px; margin: 0 0 33px; color: var(--ink-soft); font-size: clamp(1.04rem, 1.4vw, 1.17rem); line-height: 1.7; }
+    .form-label { display: block; margin-bottom: 9px; color: var(--ink); font-size: .84rem; font-weight: 800; letter-spacing: .035em; }
+    .cuit-control {
+      display: flex; align-items: center; gap: 7px; max-width: 595px; padding: 6px;
+      border: 1.5px solid var(--line-strong); border-radius: 17px; background: var(--surface);
+      box-shadow: 0 10px 30px rgba(37, 57, 50, .075);
+      transition: border-color .18s ease, box-shadow .18s ease;
+    }
+    .cuit-control:focus-within { border-color: var(--brand); box-shadow: 0 0 0 4px rgba(18, 63, 59, .11), 0 10px 30px rgba(37, 57, 50, .075); }
+    .cuit-control.invalid { border-color: var(--danger); box-shadow: 0 0 0 4px rgba(163, 61, 43, .09); }
+    #cuit-input {
+      flex: 1; min-width: 0; height: 50px; padding: 0 15px; border: 0; outline: 0; background: transparent;
+      color: var(--ink); font-size: 1.17rem; font-weight: 650; letter-spacing: .055em; font-variant-numeric: tabular-nums;
+    }
+    #cuit-input::placeholder { color: #909d97; font-weight: 400; opacity: 1; }
+    .cuit-control .btn-primary { flex: 0 0 auto; min-height: 50px; }
+    .hint { margin: 10px 3px 0; color: var(--muted); font-size: .84rem; }
+    .field-error {
+      display: flex; align-items: flex-start; gap: 7px; max-width: 570px; margin: 11px 2px 0;
+      color: var(--danger); font-size: .9rem; font-weight: 650; line-height: 1.5;
+    }
+    .privacy-note { display: flex; align-items: center; gap: 8px; margin: 25px 3px 0; color: var(--muted); font-size: .84rem; }
+    .privacy-note svg { color: var(--brand); }
+    .data-stamp { display: flex; align-items: flex-start; gap: 8px; margin: 11px 3px 0; color: var(--muted); font-size: .8rem; line-height: 1.5; }
+    .data-stamp::before { content: ""; flex: 0 0 auto; width: 7px; height: 7px; margin-top: 6px; border-radius: 50%; background: #48977d; box-shadow: 0 0 0 3px rgba(72, 151, 125, .12); }
+
+    /* Ilustración de la portada */
+    .preview { position: relative; padding: 30px 5px 23px 11px; isolation: isolate; }
+    .preview::before {
+      content: ""; position: absolute; z-index: -2; inset: 5px -7px 5px 26px;
+      border-radius: 34px; background: var(--brand); transform: rotate(4.2deg);
+      box-shadow: 0 25px 55px rgba(20, 55, 51, .21);
+    }
+    .preview::after {
+      content: ""; position: absolute; z-index: -1; right: -33px; top: -24px; width: 93px; height: 93px;
+      border-radius: 50%; background: var(--accent); border: 7px solid var(--paper);
+    }
+    .preview-label {
+      position: absolute; z-index: 3; top: -9px; left: 5px; margin: 0; padding: 2px 8px;
+      border-radius: 6px; background: var(--paper); color: var(--muted);
+      font-size: .67rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase;
+    }
+    .demo-card {
+      position: relative; padding: 29px 28px 27px; border: 1px solid rgba(255, 255, 255, .5); border-radius: 27px;
+      background: var(--surface); transform: rotate(-2.2deg); box-shadow: 0 4px 0 rgba(255, 255, 255, .22) inset;
+    }
+    .demo-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 16px; }
+    .demo-module { color: var(--brand); font-size: .72rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+    .status-badge {
+      display: inline-flex; align-items: center; gap: 6px; flex: 0 0 auto; width: fit-content;
+      min-height: 28px; padding: 4px 10px; border-radius: 100px; font-size: .73rem; font-weight: 800; letter-spacing: .035em; line-height: 1.2;
+    }
+    .status-ok { background: var(--ok-soft); color: var(--ok); }
+    .status-review { background: var(--review-soft); color: var(--review); }
+    .status-neutral { background: var(--brand-soft); color: var(--brand); }
+    .demo-date { display: flex; align-items: center; gap: 7px; padding-bottom: 19px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: .78rem; }
+    .demo-date svg { color: var(--accent-deep); }
+    .demo-section { margin-top: 21px; }
+    .demo-section-title { display: flex; align-items: center; gap: 7px; margin: 0 0 9px; font-size: .69rem; font-weight: 800; letter-spacing: .105em; text-transform: uppercase; }
+    .demo-section.good .demo-section-title { color: var(--ok); }
+    .demo-section.review .demo-section-title { color: var(--review); }
+    .demo-dot { width: 20px; height: 20px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; }
+    .good .demo-dot { color: var(--ok); background: var(--ok-soft); }
+    .review .demo-dot { color: var(--review); background: var(--review-soft); }
+    .demo-line { height: 7px; margin: 8px 0; border-radius: 8px; background: #e2e6dc; }
+    .demo-line.short { width: 71%; }
+    .demo-line.mid { width: 88%; }
+    .demo-bullet { position: relative; padding-left: 15px; margin-top: 9px; }
+    .demo-bullet::before { content: ""; position: absolute; left: 2px; top: .28em; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
+    .demo-download {
+      display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 41px; margin-top: 24px;
+      border: 1px solid var(--line-strong); border-radius: 11px; background: var(--surface-soft);
+      color: var(--brand); font-size: .79rem; font-weight: 700;
+    }
+
+    /* Resultados */
+    .results-view, .empty-view { padding: 39px 0 72px; }
+    .results-inner { max-width: 980px; margin-inline: auto; }
+    .results-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; margin-bottom: 26px; }
+    .results-top .eyebrow { margin-bottom: 13px; }
+    .project-title {
+      max-width: 790px; margin: 0; color: var(--ink); font-family: var(--serif); font-weight: 500;
+      font-size: clamp(2.45rem, 5.5vw, 4.5rem); letter-spacing: -.04em; line-height: 1.055; overflow-wrap: anywhere; text-wrap: balance;
+    }
+    .project-title:focus, .empty-title:focus { outline: none; }
+    .project-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 11px; margin: 16px 0 0; color: var(--muted); font-size: .9rem; }
+    .project-meta .meta-dot { width: 3px; height: 3px; border-radius: 50%; background: #95a19a; }
+    .cuit-chip { padding: 2px 8px; border: 1px solid var(--line-strong); border-radius: 6px; background: rgba(255, 253, 248, .58); color: var(--ink-soft); font-variant-numeric: tabular-nums; letter-spacing: .035em; }
+    .notice {
+      display: flex; align-items: flex-start; gap: 11px; padding: 15px 18px; margin: 0 0 20px;
+      border: 1px solid #e7d1bf; border-radius: 14px; background: rgba(255, 248, 236, .83); color: #785035; font-size: .88rem; line-height: 1.55;
+    }
+    .notice .icon { margin-top: 2px; color: var(--accent-deep); }
+    .notice p { margin: 0; }
+    .notice strong { color: #62402b; }
+    .feedback-list { display: grid; gap: 20px; }
+    .feedback-card {
+      padding: clamp(23px, 4.2vw, 40px); border: 1px solid var(--line); border-radius: 22px;
+      background: var(--surface); box-shadow: 0 12px 38px rgba(34, 59, 51, .045);
+    }
+    .feedback-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 22px; }
+    .title-row { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 13px; }
+    .module-title { margin: 0; font-family: var(--serif); font-size: clamp(1.85rem, 3.1vw, 2.42rem); font-weight: 500; letter-spacing: -.035em; line-height: 1.15; }
+    .feedback-date { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 8px; margin: 9px 0 0; color: var(--muted); font-size: .83rem; }
+    .feedback-date .icon { color: var(--accent-deep); }
+    .feedback-date strong { color: var(--ink-soft); font-weight: 650; }
+    .feedback-date.is-missing strong { color: #886247; font-weight: 600; }
+    .btn-download { flex: 0 0 auto; padding: 10px 14px; border: 1px solid var(--line-strong); background: var(--surface-soft); color: var(--brand); font-size: .84rem; }
+    .btn-download:hover { border-color: var(--brand); background: #fff; box-shadow: 0 5px 13px rgba(18, 63, 59, .08); }
+    .feedback-body { margin-top: 24px; padding-top: 25px; border-top: 1px solid var(--line); color: var(--ink-soft); font-size: 1.01rem; line-height: 1.72; }
+    .feedback-section + .feedback-section { margin-top: 25px; }
+    .feedback-section h3 { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; font-family: var(--sans); font-size: .775rem; font-weight: 800; letter-spacing: .115em; line-height: 1.4; text-transform: uppercase; }
+    .section-icon { width: 23px; height: 23px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; }
+    .section-good h3 { color: var(--ok); }
+    .section-good .section-icon { background: var(--ok-soft); }
+    .section-review h3 { color: var(--review); }
+    .section-review .section-icon { background: var(--review-soft); }
+    .flag-important { margin-left: 1px; padding: 3px 8px; border-radius: 100px; background: var(--review-soft); color: var(--review); font-size: .61rem; font-weight: 800; letter-spacing: .09em; }
+    .feedback-body p { margin: 0 0 10px; }
+    .feedback-body p:last-child { margin-bottom: 0; }
+    .feedback-body ul { display: grid; gap: 9px; margin: 10px 0 0; padding: 0; list-style: none; }
+    .feedback-body li { position: relative; padding-left: 20px; }
+    .feedback-body li::before { content: ""; position: absolute; left: 3px; top: .71em; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+    .section-good li::before { background: #52a48b; }
+    .section-review li::before { background: var(--accent); }
+    .feedback-body > p + p { margin-top: 10px; }
+    .results-actions { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 18px; margin-top: 25px; padding-top: 4px; }
+    .btn-all { min-height: 48px; padding: 11px 20px; border: 1px solid var(--brand); background: transparent; color: var(--brand); }
+    .btn-all:hover { background: var(--brand); color: #fffef9; box-shadow: 0 8px 18px rgba(18, 63, 59, .13); }
+    .actions-note { margin: 0; color: var(--muted); font-size: .81rem; }
+
+    /* CUIT registrado sin devoluciones */
+    .empty-card {
+      max-width: 790px; margin: 28px auto 0; padding: clamp(29px, 6vw, 59px);
+      text-align: center; border: 1px solid var(--line); border-radius: 26px; background: var(--surface); box-shadow: var(--shadow);
+    }
+    .empty-icon { width: 67px; height: 67px; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 17px; border-radius: 21px; background: var(--brand-soft); color: var(--brand); }
+    .empty-card .eyebrow { justify-content: center; margin-bottom: 12px; }
+    .empty-card .eyebrow::before { display: none; }
+    .empty-title { margin: 0; font-family: var(--serif); font-size: clamp(2.2rem, 5vw, 3.75rem); font-weight: 500; letter-spacing: -.04em; line-height: 1.08; overflow-wrap: anywhere; }
+    .empty-cuit { margin: 13px 0 26px; color: var(--muted); font-size: .9rem; }
+    .empty-card h2 { margin: 0 0 10px; font-family: var(--serif); font-weight: 500; font-size: clamp(1.55rem, 3vw, 2rem); letter-spacing: -.025em; line-height: 1.25; }
+    .empty-copy { max-width: 515px; margin: 0 auto 26px; color: var(--ink-soft); }
+    .empty-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; }
+
+    /* Pie */
+    .site-footer { padding: 20px 0 27px; border-top: 1px solid rgba(171, 178, 164, .38); }
+    .footer-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 22px; color: var(--muted); font-size: .76rem; }
+    .footer-brand { font-family: var(--serif); color: var(--brand); font-size: 1rem; font-weight: 700; }
+    .footer-brand span { margin-left: 6px; color: var(--muted); font-family: var(--sans); font-size: .76rem; font-weight: 400; }
+    .footer-privacy { display: inline-flex; align-items: center; gap: 6px; }
+
+    /* Panel de datos */
+    dialog {
+      width: min(580px, calc(100% - 30px)); max-height: calc(100dvh - 28px); margin: auto; padding: 0;
+      overflow: auto; border: 0; border-radius: 24px; background: var(--surface); color: var(--ink);
+      box-shadow: 0 28px 90px rgba(9, 31, 28, .29);
+    }
+    dialog::backdrop { background: rgba(12, 34, 31, .55); backdrop-filter: blur(3px); }
+    .dialog-inner { padding: clamp(23px, 4vw, 34px); }
+    .dialog-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; margin-bottom: 19px; }
+    .dialog-head .eyebrow { margin: 0 0 7px; font-size: .68rem; }
+    .dialog-title { margin: 0; font-family: var(--serif); font-size: clamp(1.85rem, 4vw, 2.35rem); font-weight: 500; letter-spacing: -.035em; line-height: 1.15; }
+    .btn-icon { width: 38px; height: 38px; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: 50%; background: var(--surface-soft); color: var(--ink-soft); }
+    .btn-icon:hover { background: var(--brand-soft); color: var(--brand); }
+    .data-summary { padding: 15px 17px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface-soft); }
+    .data-counts { margin: 0 0 3px; color: var(--brand); font-size: .91rem; font-weight: 750; }
+    .data-source { margin: 0; color: var(--muted); font-size: .77rem; line-height: 1.55; overflow-wrap: anywhere; }
+    .data-warning { margin: 9px 0 0; color: var(--review); font-size: .78rem; line-height: 1.5; }
+    .dropzone {
+      margin-top: 15px; padding: 22px 17px 18px; text-align: center; border: 1.5px dashed #a1b6ac; border-radius: 16px;
+      background: #f8faf5; transition: border-color .18s ease, background-color .18s ease;
+    }
+    .dropzone.dragging { border-color: var(--brand); background: var(--brand-soft); }
+    .dropzone-icon { display: inline-flex; align-items: center; justify-content: center; width: 42px; height: 42px; margin-bottom: 8px; border-radius: 13px; background: var(--brand-soft); color: var(--brand); }
+    .dropzone p { margin: 0; color: var(--muted); font-size: .8rem; }
+    .dropzone .btn { margin-bottom: 9px; }
+    .import-status { min-height: 22px; margin: 12px 2px 0; font-size: .84rem; font-weight: 600; line-height: 1.55; }
+    .import-status.success { color: var(--ok); }
+    .import-status.error { color: var(--danger); }
+    .import-status.loading { color: var(--muted); }
+    .data-note { margin: 13px 0 0; color: var(--muted); font-size: .77rem; line-height: 1.65; }
+    .data-note strong { color: var(--ink-soft); font-weight: 700; }
+    .dialog-divider { height: 1px; margin: 21px 0 17px; background: var(--line); }
+    .export-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+    .export-copy { flex: 1 1 260px; }
+    .export-copy h3 { margin: 0 0 3px; font-size: .91rem; font-weight: 750; }
+    .export-copy p { margin: 0; color: var(--muted); font-size: .77rem; line-height: 1.55; }
+    .btn-export { min-height: 42px; padding: 9px 15px; font-size: .82rem; background: var(--accent-soft); color: #753c19; }
+    .btn-export:hover { background: #f7d7be; }
+    .noscript { margin: 24px; padding: 18px; border: 1px solid var(--danger); border-radius: 12px; background: var(--danger-soft); color: var(--danger); }
+
+    @media (min-width: 900px) { .header-note { display: inline-block; } }
+    @media (max-width: 920px) {
+      .search-layout { grid-template-columns: 1fr; gap: 0; padding: 43px 0 61px; }
+      .search-copy { max-width: 700px; }
+      .preview { display: none; }
+      .search-title { max-width: 680px; }
+    }
+    @media (max-width: 690px) {
+      .shell { width: min(100% - 32px, 1120px); }
+      .site-header { padding-top: 19px; }
+      .brand-mark { width: 34px; height: 34px; font-size: 1.23rem; border-radius: 10px; }
+      .brand-word { font-size: 1.42rem; }
+      .btn-quiet { padding: 8px 11px; min-height: 40px; font-size: .81rem; gap: 6px; }
+      .search-layout { padding: 39px 0 54px; }
+      .search-title { font-size: clamp(2.62rem, 12.5vw, 3.65rem); }
+      .lead { margin-bottom: 27px; }
+      .cuit-control { align-items: stretch; flex-direction: column; gap: 5px; padding: 6px; border-radius: 17px; }
+      #cuit-input { height: 50px; padding-inline: 13px; font-size: 1.11rem; }
+      .cuit-control .btn-primary { width: 100%; }
+      .results-view, .empty-view { padding: 31px 0 55px; }
+      .results-top { flex-direction: column; gap: 17px; margin-bottom: 21px; }
+      .project-title { font-size: clamp(2.32rem, 11vw, 3.25rem); }
+      .project-meta { margin-top: 13px; }
+      .feedback-head { flex-direction: column; gap: 15px; }
+      .btn-download { width: 100%; }
+      .feedback-body { margin-top: 20px; padding-top: 21px; font-size: .985rem; line-height: 1.68; }
+      .feedback-card { border-radius: 19px; }
+      .notice { padding: 13px 14px; font-size: .83rem; }
+      .results-actions { align-items: stretch; flex-direction: column; gap: 10px; margin-top: 20px; }
+      .btn-all { width: 100%; }
+      .actions-note { text-align: center; }
+      .empty-card { border-radius: 21px; margin-top: 9px; }
+      .dialog-inner { padding: 23px 20px 25px; }
+      .footer-row { align-items: flex-start; flex-direction: column; }
+    }
+    @media (max-width: 390px) {
+      .header-row { gap: 8px; }
+      .brand { gap: 8px; }
+      .brand-word { font-size: 1.3rem; }
+      .btn-quiet { padding-inline: 9px; }
+      .cuit-control .btn-primary { padding-inline: 16px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+    }
+    @media print {
+      body { background: #fff; }
+      .site-header, .site-footer, .notice, .btn, .results-top .btn, .results-actions { display: none !important; }
+      .results-view { padding: 0; }
+      .feedback-card { break-inside: avoid; box-shadow: none; border-color: #bbb; }
+      .project-title { font-size: 30px; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="site-header">
+    <div class="shell header-row">
+      <div style="display:flex;align-items:center;">
+        <button class="brand" id="home-link" type="button" aria-label="MiPre, ir al inicio">
+          <span class="brand-mark" aria-hidden="true">M</span>
+          <span class="brand-word">Mi<span>Pre</span></span>
+        </button>
+        <span class="header-note">Devoluciones<br>de capacitaciones</span>
+      </div>
+      <button class="btn btn-quiet" id="open-data" type="button" aria-haspopup="dialog" aria-controls="data-dialog">
+        <span class="icon" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="m7.5 8.5 4.5-4.5 4.5 4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg></span>
+        Actualizar Excel
+      </button>
+    </div>
+  </header>
+
+  <main id="contenido">
+    <section class="shell search-layout" id="view-search" aria-labelledby="search-title">
+      <div class="search-copy">
+        <p class="eyebrow">Consulta de devoluciones</p>
+        <h1 class="search-title" id="search-title">Mirá qué lograste y qué podés <em>seguir mejorando.</em></h1>
+        <p class="lead">Ingresá el CUIT de tu proyecto para leer las devoluciones y correcciones de cada módulo de tu capacitación.</p>
+
+        <form id="cuit-form" novalidate>
+          <label class="form-label" for="cuit-input">CUIT del proyecto</label>
+          <div class="cuit-control" id="cuit-control">
+            <input id="cuit-input" name="cuit" type="text" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="13" placeholder="00-00000000-0" aria-describedby="cuit-hint cuit-error" required>
+            <button class="btn btn-primary" id="submit-cuit" type="submit">
+              Ver devoluciones
+              <span class="icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span>
+            </button>
+          </div>
+          <p class="hint" id="cuit-hint">Podés escribirlo con o sin guiones. Son 11 números.</p>
+          <p class="field-error" id="cuit-error" role="alert" hidden></p>
+        </form>
+
+        <p class="privacy-note">
+          <span class="icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14v2"/></svg></span>
+          Consulta directa, sin contraseña ni registro.
+        </p>
+        <p class="data-stamp" id="landing-stamp"></p>
+      </div>
+
+      <aside class="preview" aria-hidden="true">
+        <p class="preview-label">Vista de ejemplo</p>
+        <div class="demo-card">
+          <div class="demo-top">
+            <span class="demo-module">Módulo 1</span>
+            <span class="status-badge status-ok">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4.5 4.5L19 7"/></svg>
+              Aprobado
+            </span>
+          </div>
+          <div class="demo-date">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="16" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>
+            <span>Fecha de devolución</span>
+          </div>
+          <div class="demo-section good">
+            <p class="demo-section-title"><span class="demo-dot">✓</span> Lo logrado</p>
+            <div class="demo-line"></div>
+            <div class="demo-line mid"></div>
+            <div class="demo-line short"></div>
+          </div>
+          <div class="demo-section review">
+            <p class="demo-section-title"><span class="demo-dot">→</span> Para revisar</p>
+            <div class="demo-bullet"><div class="demo-line" style="margin:0;"></div></div>
+            <div class="demo-bullet"><div class="demo-line mid" style="margin:0;"></div></div>
+            <div class="demo-bullet"><div class="demo-line short" style="margin:0;"></div></div>
+          </div>
+          <div class="demo-download">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7.5 11 4.5 4.5 4.5-4.5"/><path d="M4.5 20h15"/></svg>
+            Descargar devolución
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <section class="shell results-view" id="view-results" aria-labelledby="project-title" hidden>
+      <div class="results-inner">
+        <div class="results-top">
+          <div>
+            <p class="eyebrow">Devoluciones de tu proyecto</p>
+            <h1 class="project-title" id="project-title" tabindex="-1"></h1>
+            <p class="project-meta">
+              <span class="cuit-chip" id="project-cuit"></span>
+              <span class="meta-dot" aria-hidden="true"></span>
+              <span id="feedback-count"></span>
+            </p>
+          </div>
+          <button class="btn btn-outline" type="button" data-new-query>Consultar otro CUIT</button>
+        </div>
+        <div class="notice" id="dates-notice" role="note" hidden>
+          <span class="icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg></span>
+          <p id="dates-notice-text"></p>
+        </div>
+        <div class="feedback-list" id="feedback-list"></div>
+        <div class="results-actions" id="results-actions">
+          <button class="btn btn-all" id="download-all" type="button">
+            <span class="icon" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7.5 11 4.5 4.5 4.5-4.5"/><path d="M4.5 20h15"/></svg></span>
+            <span id="download-all-label">Descargar todas las devoluciones</span>
+          </button>
+          <p class="actions-note">Los archivos se descargan en formato de texto (.txt).</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="shell empty-view" id="view-empty" aria-labelledby="empty-title" hidden>
+      <div class="empty-card">
+        <span class="empty-icon" aria-hidden="true"><svg width="31" height="31" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg></span>
+        <p class="eyebrow">Consulta realizada</p>
+        <h1 class="empty-title" id="empty-title" tabindex="-1"></h1>
+        <p class="empty-cuit" id="empty-cuit"></p>
+        <h2>Todavía no hay devoluciones cargadas.</h2>
+        <p class="empty-copy">El CUIT está registrado, pero este proyecto aún no tiene devoluciones disponibles. Podés volver a consultar más adelante.</p>
+        <div class="empty-actions">
+          <button class="btn btn-primary" type="button" data-new-query>Consultar otro CUIT</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell footer-row">
+      <div class="footer-brand">MiPre<span> · Devoluciones de capacitaciones</span></div>
+      <div class="footer-privacy">
+        <span class="icon" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v5c0 4.5 2.8 8 7 10 4.2-2 7-5.5 7-10V6z"/><path d="m8.8 11.8 2.2 2.2 4.2-4.5"/></svg></span>
+        Los datos se procesan en este dispositivo.
+      </div>
+    </div>
+  </footer>
+
+  <dialog id="data-dialog" aria-labelledby="data-dialog-title">
+    <div class="dialog-inner">
+      <div class="dialog-head">
+        <div>
+          <p class="eyebrow">Datos de la consulta</p>
+          <h2 class="dialog-title" id="data-dialog-title">Actualizá el Excel</h2>
+        </div>
+        <button class="btn-icon" id="close-data" type="button" aria-label="Cerrar panel de datos">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+
+      <div class="data-summary">
+        <p class="data-counts" id="data-counts"></p>
+        <p class="data-source" id="data-source"></p>
+        <p class="data-warning" id="data-warning" hidden></p>
+      </div>
+
+      <div class="dropzone" id="dropzone">
+        <span class="dropzone-icon" aria-hidden="true"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="m7.5 8.5 4.5-4.5 4.5 4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg></span>
+        <div>
+          <button class="btn btn-primary" id="pick-excel" type="button">Elegir Excel actualizado</button>
+        </div>
+        <p>o arrastrá y soltá acá el archivo <strong>.xlsx</strong></p>
+        <input id="excel-input" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
+      </div>
+      <p class="import-status" id="import-status" role="status" aria-live="polite"></p>
+      <p class="data-note"><strong>Qué se lee:</strong> emprendimiento, CUIT/CUIL, devoluciones y sus fechas. Las respuestas originales y la columna «Supuestos y notas (no enviar)» no se muestran ni se guardan en la página. Para que aparezcan las fechas, completá las columnas «Fecha» que están antes de cada «Devolución M1» a «M6».</p>
+
+      <div class="dialog-divider"></div>
+      <div class="export-row">
+        <div class="export-copy">
+          <h3>¿Vas a compartir la página?</h3>
+          <p>Descargá este HTML con los datos nuevos y reemplazá el archivo que publicás o compartís.</p>
+        </div>
+        <button class="btn btn-export" id="export-page" type="button">
+          <span class="icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7.5 11 4.5 4.5 4.5-4.5"/><path d="M4.5 20h15"/></svg></span>
+          Descargar página actualizada
+        </button>
+      </div>
+    </div>
+  </dialog>
+
+  <noscript><p class="noscript">Esta página necesita JavaScript para consultar las devoluciones. Activá JavaScript y volvé a cargarla.</p></noscript>
+
+  <script id="datos-iniciales" type="application/json">{"schema":1,"sourceName":"Seguimiento_Capacitaciones_devoluciones_v2.xlsx","savedAt":"2026-12-20T20:33:16.750Z","warnings":[],"projects":[{"name":"Detalles Con Jazmin","cuit":"27399918710","feedback":[]},{"name":"Cubo amoblamientos y deco","cuit":"27399918281","feedback":[]},{"name":"Kimon3D","cuit":"23384395899","feedback":[]},{"name":"Casa de comida","cuit":"27137277609","feedback":[]},{"name":"Entre Nosotras Creaciones","cuit":"27420171612","feedback":[]},{"name":"Uziel","cuit":"27364161978","feedback":[]},{"name":"Traslado al instante","cuit":"20185937195","feedback":[]},{"name":"Química hermanos","cuit":"27292152537","feedback":[]},{"name":"La Forja de Ulfberth","cuit":"20404857267","feedback":[]},{"name":"ARTICULOS DE LIMPIEZA","cuit":"27387490448","feedback":[]},{"name":"Sublimaciones e impresiones","cuit":"27424869118","feedback":[]},{"name":"Montacon","cuit":"20290699011","feedback":[]},{"name":"Punto Hielos","cuit":"23233909874","feedback":[{"module":1,"status":"APROBADO","text":"APROBADO\n\nLo logrado: la idea está clara y bien ubicada (Villa Mercedes, barrio Teodoro Fels) y el nombre \"Punto Hielos\" es fácil de recordar.\n\nPara revisar:\n• Puntos 1 y 4: tal como está escrito (\"venta de bolsas de hielo\" y rubro \"Despensa, almacén, kiosco\") puede leerse como un comercio de reventa, y el programa no financia la compra-venta sin agregado de valor. En los módulos siguientes queda claro que ustedes fabrican el hielo; conviene decirlo desde el inicio, por ejemplo: \"Elaboración, envasado y venta mayorista y minorista de hielo en cubos\" y como rubro \"Elaboración de alimentos / fabricación de hielo\".\n• Punto 2: acá figuran bolsas de 2, 3 y 10 kg, pero desde el Módulo 4 en adelante trabajan con 2, 5 y 10 kg. Unifiquen las presentaciones en todo el plan.","date":null,"dateText":null},{"module":2,"status":"APROBADO","text":"APROBADO\n\nLo logrado: el FODA está completo y, sobre todo, los puntos 8 y 11 proponen acciones concretas para cada debilidad y cada amenaza, que es justamente para lo que sirve el FODA.\n\nPara revisar:\n• Punto 6: \"Proyección de crecimiento mediante la incorporación de equipamiento\" es un objetivo a futuro más que una fortaleza actual. Podrían reemplazarlo por algo que ya tengan y que los diferencie (por ejemplo, la experiencia en ventas y atención al cliente que mencionan en el punto 42).\n• Punto 7: las tres primeras debilidades dicen casi lo mismo (poca capacidad, falta de maquinaria, falta de capital). Piensen otras debilidades internas distintas; a modo de ejemplo: producir en un espacio de la vivienda, depender de un solo freezer o no tener todavía una marca conocida.\n• Puntos 9 y 10 (macroentorno): aquí van fuerzas que no controlamos (económicas, políticas, naturales, tecnológicas, demográficas, socioculturales). \"Acuerdos con kioscos y bares\" y \"ampliar la cartera de clientes\" son del microentorno (clientes), y \"competidores con trayectoria\" y \"competencia por precios\" también (competencia); corresponden a los puntos 15 y 16. Como ejemplos de macroentorno para un emprendimiento de hielo: cortes de luz en olas de calor (natural/tecnológica), inflación en tarifas eléctricas (económica), normativa bromatológica (política-legal) o el uso de billeteras virtuales y pedidos por WhatsApp (tecnológica).","date":null,"dateText":null},{"module":3,"status":"APROBADO","text":"APROBADO\n\nLo logrado: muy buen trabajo con los clientes (puntos 18 a 22): definen tres segmentos claros, los caracterizan, explican por qué los eligen e identifican decisor y comprador en cada caso. Los puntos 15 a 17 están bien ubicados en el microentorno.\n\nPara revisar:\n• Punto 13: los proveedores están descriptos de forma genérica (\"empresa que suministra agua potable\", \"distribuidora de envases\"). Pongan nombres concretos y, si es posible, una alternativa para cada uno. Sumen también al proveedor de la máquina y de su mantenimiento, que es clave para no frenar la producción.\n• Punto 14: los cinco competidores tienen el mismo precio ($3.500) sin indicar a qué presentación corresponde. Averigüen el precio real por presentación (2 kg, 5 kg, 10 kg) de cada uno, por ejemplo visitando o consultando. Algunos enlaces llevan a sitios generales (YPF, Shell) y no a información del competidor.\n• Punto 14: la pregunta pide también competidores indirectos (sustitutos). Para el hielo en bolsa, un sustituto evidente es el hielo que la gente hace en su freezer o las cubeteras; vale la pena mencionarlo y pensar por qué igual les comprarían a ustedes.\n• Punto 18: además de segmentar por tipo de cliente, podrían usar la segmentación conductual que vimos en clase (compras por temporada de calor, fines de semana, fiestas y eventos).","date":null,"dateText":null},{"module":4,"status":"APROBADO","text":"APROBADO\n\nLo logrado: los productos y servicios están bien descriptos (puntos 23 a 25) y cada uno se vincula con una necesidad concreta del cliente. El punto 28 está bien argumentado.\n\nPara revisar:\n• Punto 26: la propuesta de valor menciona muchas cosas a la vez (calidad, precio, atención, flexibilidad, distribución). Elijan uno o dos elementos que realmente los distingan de Chesi, Hielo Cristal o FAHBE y desarróllenlos. Por ejemplo, a modo ilustrativo: \"reposición programada para comercios, con entrega en el día en temporada alta\" (reducción de costos y tiempo para el cliente) o \"disponibilidad garantizada en olas de calor\".\n• Punto 27: comprar una máquina de mayor capacidad mejora su proceso, pero para el cliente no es una innovación. Lo que sí puede ser innovador es lo que mencionan después: pedidos por canales digitales y reposición programada para comercios. Les sugerimos desarrollar esa parte (cómo funcionaría, con qué frecuencia, por qué medio).","date":null,"dateText":null},{"module":5,"status":"APROBADO","text":"APROBADO\n\nLo logrado: el proceso productivo (puntos 33 a 36) está bien ordenado, de punta a punta, con el cuidado de la cadena de frío. El equipo es complementario: una integrante a cargo de producción y la otra de administración y ventas, con las horas de dedicación indicadas.\n\nPara revisar:\n• Punto 29: el Código Alimentario es correcto. Averigüen además qué pide la Municipalidad de Villa Mercedes para habilitar la elaboración de alimentos (habilitación bromatológica, registro de establecimiento y de producto, libreta sanitaria) y si se puede producir en la cocina de la vivienda. Eso puede generar gastos de preinversión.\n• Puntos 33 y 36: falta indicar tiempos y capacidad de producción. Según el punto 47, la máquina produce hasta 65 kg por día (unas 32 bolsas de 2 kg o 6 de 10 kg): ese es probablemente su cuello de botella. Indiquen cuánto pueden producir por día y por mes, y si alcanza para los comercios que quieren abastecer.\n• Punto 35: aclaren qué medio de transporte usarán para el reparto (en costos fijos figuran $100.000 de transporte).","date":null,"dateText":null},{"module":6,"status":"APROBADO","text":"APROBADO\n\nLo logrado: los costos de materia prima están calculados por unidad de producto, como se pidió, y la estrategia frente a la inflación (punto 46) es completa y realista.\n\nPara revisar:\n• Punto 44: con sus datos, el costo variable es de $580 la bolsa de 2 kg, $1.200 la de 5 kg y $2.250 la de 10 kg. Revisen el valor del agua ($200 por litro): si usan agua de red, el costo por litro es mucho menor; si compran agua envasada, aclárenlo en el proceso.\n• Punto 45: los costos fijos suman $380.000 por mes, pero \"Salarios\" está en $0. Recuerden incluir la mano de obra propia: ustedes dedicarán 60 horas por semana entre las dos, y ese trabajo tiene que estar en el costo para que el precio de venta sea real. Revisen también si $50.000 de electricidad alcanza con la máquina y los freezers funcionando todos los días.\n• Les sugerimos un cálculo simple: a modo de ejemplo, si vendieran la bolsa de 2 kg a $3.500 (precio que informan de la competencia), cada bolsa deja unos $2.920; harían falta unas 130 bolsas por mes solo para cubrir los costos fijos actuales, sin contar su sueldo.\n• Punto 47: el detalle del crédito menciona solo la máquina. Agreguen la cotización (precio y proveedor) y detallen en qué se usa el aporte propio (por ejemplo, bolsas, balanza, selladora, freezer). Verifiquen que los montos cargados coincidan con el detalle.","date":null,"dateText":null}]},{"name":"Mecánico dental portal Emilio","cuit":"20364891351","feedback":[]},{"name":"Artículos de limpieza","cuit":"27404883890","feedback":[]},{"name":"LTAG PERSONALIZADOS","cuit":"27443597854","feedback":[]},{"name":"Quimica \"El Tata\"","cuit":"27282195254","feedback":[{"module":1,"status":"APROBADO","text":"APROBADO\n\nLo logrado: la localización está bien explicada (espacio propio en el domicilio, más pedidos y envíos) y el nombre es claro.\n\nPara revisar:\n• Puntos 1 y 2: la idea está presentada como \"venta de artículos de limpieza\" e incluye escobas, baldes y esponjas, que se compran y se revenden. Recuerden que el programa no financia la compra-venta sin agregado de valor. En el Módulo 4 cuentan que van a elaborar, fraccionar y envasar con marca propia y a confeccionar trapos y paños: esa es la parte que le da valor al proyecto y conviene que aparezca desde el punto 1. Por ejemplo: \"Elaboración y fraccionamiento de productos de limpieza y perfumería para el hogar con marca propia, y confección de trapos y paños\".\n• Punto 4: \"Industria química\" es coherente con la elaboración; si además venden artículos comprados, aclaren que es un complemento de la producción propia.","date":null,"dateText":null},{"module":2,"status":"APROBADO","text":"APROBADO\n\nLo logrado: las debilidades son realistas y el punto 8 tiene una acción concreta para cada una.\n\nPara revisar:\n• Punto 6: las fortalezas son bastante generales (variedad, precios, atención, envíos). Les falta una muy valiosa que ustedes tienen: la experiencia de una de las socias en empresas de limpieza (punto 42). Ese conocimiento de productos y materiales es una fortaleza real.\n• Punto 9 (macroentorno): \"la necesidad constante de productos de limpieza\" habla más de los clientes (microentorno). Podrían reemplazarla por una tendencia del entorno, por ejemplo (ilustrativo) la mayor conciencia ambiental, que abre la puerta a vender con recarga de envases.\n• Punto 10: \"la competencia de otros negocios\" es del microentorno (va en el punto 16). Además, tres de las cuatro amenazas son económicas (precios, poder adquisitivo, cambios económicos). Busquen otras fuerzas: por ejemplo, en lo político-legal, los controles y registros que exige la normativa de productos domisanitarios.","date":null,"dateText":null},{"module":3,"status":"APROBADO","text":"APROBADO\n\nLo logrado: identificaron proveedores y competidores locales reales, con ubicación y redes, y los segmentos de clientes están bien pensados (hogares, comercios e instituciones), con decisor y comprador para cada uno.\n\nPara revisar:\n• Punto 14: los precios de la competencia ($23.800 a $27.000) no dicen a qué producto corresponden. Comparen siempre el mismo producto y presentación (por ejemplo, 5 litros de lavandina o de detergente) para que la comparación sirva para fijar su precio.\n• Punto 14: falta mencionar a los competidores indirectos o sustitutos, como los supermercados y las marcas comerciales envasadas (que sí aparecen en el punto 16).\n• Punto 19: en el Cliente 3 la caracterización repite el nombre del segmento (\"Instituciones y organizaciones\"). Describan qué compran, cada cuánto y qué valoran (por ejemplo, escuelas o clubes que compran por bidón y piden factura).","date":null,"dateText":null},{"module":4,"status":"APROBADO","text":"APROBADO\n\nLo logrado: el punto 24 deja claro el agregado de valor (elaborar, fraccionar, envasar y etiquetar con marca propia, y confeccionar trapos), y la propuesta de valor lo retoma.\n\nPara revisar:\n• Punto 23: el Producto 5 (higiene y cuidado personal) no vuelve a aparecer en el resto del plan. Si no lo van a elaborar, conviene sacarlo o aclarar que será reventa complementaria.\n• Punto 27: tener marca propia y precios accesibles es bueno, pero no es en sí una innovación. Podrían desarrollar algo que mencionan en el punto 22: los combos armados según la necesidad de cada cliente. Otra idea, a modo de ejemplo, sería un sistema de recarga de envases con descuento.\n• Punto 28: eligen calidad alta; para sostenerlo, expliquen cómo la van a asegurar (fórmulas probadas, proveedores de materia prima, controles de dilución, rotulado).","date":null,"dateText":null},{"module":5,"status":"APROBADO","text":"APROBADO\n\nLo logrado: el cuadro del proceso (punto 36) está ordenado por etapas y el espacio de trabajo está bien descripto, incluida la necesidad de terminarlo.\n\nPara revisar:\n• Punto 29: la respuesta es general. Los productos de limpieza como lavandina, detergentes y desinfectantes (domisanitarios) están regulados a nivel nacional por ANMAT y suelen requerir registro del establecimiento y de los productos, además de la habilitación municipal. Averigüen qué les corresponde para elaborar y fraccionar, porque puede implicar costos y plazos.\n• Puntos 30 y 31: en el 31 respondieron SI (que la actividad afecta a los vecinos), pero la explicación no habla de ningún problema con los vecinos. Revisen la respuesta. En el 30, mencionen qué cuidados concretos tendrán con los residuos químicos y los envases.\n• Puntos 33 y 36: falta indicar tiempos, cantidades que pueden producir por día o por semana y cuál es la etapa que más limita (cuello de botella). Al trabajar con químicos, agreguen también los cuidados de manejo y almacenamiento (ventilación, elementos de protección, no mezclar ciertos productos).\n• Punto 42: definan quién se ocupará de las ventas, las redes y la administración, que hoy no están asignadas. Las respuestas de los puntos 32 y 39 quedaron cortadas.","date":null,"dateText":null},{"module":6,"status":"APROBADO","text":"APROBADO\n\nLo logrado: armaron los costos de materia prima e insumos por producto, incluyendo envases, tapas y etiquetas, y el destino del crédito está bien detallado.\n\nPara revisar:\n• Punto 44: cada \"producto\" agrupa varios (lavandina, detergente, suavizante...), que tienen costos distintos. Elijan un producto concreto y su presentación (por ejemplo, detergente de 1 litro). Con lo cargado, el Producto 1 cuesta $1.950, el 2 $3.550 y el 3 $1.540 por unidad. Si la materia prima es concentrada, no se usa 1 litro de concentrado por litro de producto: indiquen la dilución. En perfumería, medio litro de esencia por envase parece mucho si el perfume se diluye; revisen la cantidad.\n• Punto 45: los costos fijos suman $70.000, pero Salarios, impuestos y comunicaciones están en $0. Incluyan la mano de obra propia (dedicarán 60 horas por semana entre las dos), el monotributo e ingresos brutos cuando se inscriban, y el celular o internet que usarán para los pedidos por WhatsApp.\n• Punto 46: la estrategia es correcta pero breve. Sumen cada cuánto revisarán los precios y algunas acciones de las que vimos en clase, como comprar por mayor o comparar proveedores.\n• Punto 47: el total que cargaron es de $800.000 de aporte propio y $3.000.000 de crédito. Para la terminación del espacio, adjunten un presupuesto de materiales y mano de obra, y separen lo que es para producción propia de lo que es mercadería para revender.","date":null,"dateText":null}]},{"name":"Segunda vida Denim MeLu","cuit":"27393944922","feedback":[]},{"name":"impresiones y stickers nuestra señora de Lourdes","cuit":"27451173109","feedback":[]},{"name":"Parquizacion vm","cuit":"20399940134","feedback":[]},{"name":"Química","cuit":"20429095957","feedback":[]},{"name":"Jardinería \"El pela\"","cuit":"24309917215","feedback":[]},{"name":"Fletes Rodriguez","cuit":"24348840505","feedback":[]},{"name":"Estetica vehícular","cuit":"23358840744","feedback":[]},{"name":"Panaderia","cuit":"27341067095","feedback":[{"module":1,"status":"APROBADO","text":"APROBADO\n\nLo logrado: se entiende que ya tienen una panadería en marcha que trabaja por reparto y que quieren dar el paso a un local propio. Esa experiencia es un punto muy fuerte del proyecto.\n\nPara revisar:\n• Punto 1: amplíen la descripción. Cuenten qué hacen hoy (qué productos, a quiénes reparten, desde dónde) y qué cambia con el proyecto (local con atención al público, más producción, nuevos productos). Así quien lea el plan entiende el punto de partida y el objetivo.\n• Punto 5: la localización todavía no está definida. Está bien aclararlo, pero piensen en qué zona o barrio les gustaría ubicarse y por qué (cercanía a escuelas, paso de gente, poca competencia). En el Módulo 1 se dio el ejemplo de no abrir una panadería en una manzana donde ya hay tres: la elección del lugar es clave en este rubro.","date":null,"dateText":null},{"module":2,"status":"APROBADO","text":"APROBADO\n\nLo logrado: las debilidades son sinceras (administración, presupuesto, publicidad, organización de la producción) y en el punto 8 proponen acciones concretas, como cursos de administración y un cronograma de trabajo.\n\nPara revisar:\n• Punto 6: les faltan sus mayores fortalezas: más de 10 años en el rubro, el conocimiento del oficio y una clientela de reparto que ya conoce su mercadería. Inclúyanlas.\n• Punto 9 (macroentorno): \"aumento de la demanda de productos artesanales\" está muy bien (sociocultural). En cambio \"utilizar redes sociales\", \"pedidos para eventos\" y \"crear promociones\" son acciones que ustedes harían, no fuerzas del entorno. Podrían plantearlo como \"crecimiento de las compras por redes y billeteras virtuales\" (tecnológica) y sumar otras fuerzas, por ejemplo la tendencia a consumir productos más saludables, que les abre la puerta a panes integrales o sin sal.\n• Punto 10: \"competencia de otros negocios\" es del microentorno (va en el punto 16).\n• Punto 11: \"Enfrentar con plan de acción\" y \"Ver valor agregado\" son títulos, no acciones. Para cada amenaza escriban qué harían concretamente; por ejemplo, ante la suba de la harina, comprar por mayor o acordar precio con el proveedor.","date":null,"dateText":null},{"module":3,"status":"APROBADO","text":"APROBADO\n\nLo logrado: los puntos 15 a 17 están bien ordenados según las fuerzas del microentorno (proveedores, competencia, clientes, sustitutos) y definieron varios segmentos de clientes, incluidos los comercios que revenden.\n\nPara revisar:\n• Punto 13: los tres proveedores son el mismo (Bowen). Depender de un solo proveedor es un riesgo, como vimos en el módulo. Sumen al menos una alternativa para la harina y las grasas, y otros proveedores que usen (envases, gas, mantenimiento de máquinas).\n• Punto 14: los cinco competidores figuran como \"Panaderías industriales\" o \"Almacenes de barrio\", sin nombre. Identifiquen panaderías concretas de la zona donde piensan instalarse, qué venden, a qué precio (y de qué producto: ¿el kilo de pan? ¿la docena de facturas?) y qué las diferencia. Es la información que les va a servir para decidir el lugar y el precio.\n• Punto 19: falta caracterizar el segmento de comercios para revender, que es el que hoy ya atienden con el reparto.\n• Punto 21: en \"Decisor\" pusieron el producto (Pan, Tortas). Ahí va la persona que decide la compra; por ejemplo, para el pan de la familia, el adulto que hace las compras del hogar.","date":null,"dateText":null},{"module":4,"status":"APROBADO","text":"APROBADO\n\nLo logrado: los productos están definidos y la idea de churros con distintos rellenos es una buena forma de diferenciarse.\n\nPara revisar:\n• Puntos 24 y 25: las respuestas son muy breves. En el 24 describan cada producto (tamaños, variedades, presentación) y en el 25 piensen qué necesidad o deseo resuelve para su cliente. Por ejemplo, a modo ilustrativo: las prepizzas resuelven la cena rápida de una familia que llega tarde del trabajo.\n• Punto 26: la propuesta de valor es general. Piensen por qué un vecino les compraría a ustedes y no a la panadería de la otra cuadra. Pueden apoyarse en su trayectoria (10 años haciendo buena mercadería) y en la elaboración del día.\n• Punto 27: los rellenos innovadores son una buena idea; den ejemplos concretos de los que piensan hacer.\n• Punto 28: expliquen qué hacen para asegurar la calidad (materias primas que eligen, controles, frescura del día).","date":null,"dateText":null},{"module":5,"status":"APROBADO","text":"APROBADO\n\nLo logrado: el equipo tiene mucha experiencia en el oficio y el listado de equipamiento (punto 35) es completo.\n\nPara revisar:\n• Punto 29: averigüen qué pide la Municipalidad para habilitar una panadería con atención al público (habilitación comercial y bromatológica, libreta sanitaria, condiciones del local). Lo van a necesitar para elegir el local y calcular la inversión.\n• Punto 30: respondieron NO, pero una panadería usa hornos, gas y freidoras: revisen si hay normas sobre la eliminación del aceite usado o la salida de humos.\n• Puntos 33 y 36: el cuadro mezcla productos con etapas. Lo que se pide es una fila por cada paso del proceso (recepción de materia prima, pesado, amasado, leudado, horneado o fritura, enfriado, envasado, venta o reparto), con tiempos, temperaturas y cuál es el paso que más limita la producción (por ejemplo, la capacidad del horno). También indiquen cuánto producen hoy por día.\n• Punto 42: los dos integrantes cumplen la misma función (amasado). Definan quién se encargará de la atención al público, las compras y la administración en el nuevo local.","date":null,"dateText":null},{"module":6,"status":"APROBADO","text":"APROBADO\n\nLo logrado: los costos fijos son detallados y realistas, e incluyen el alquiler y los salarios, algo que muchos emprendimientos olvidan.\n\nPara revisar:\n• Punto 44: los ingredientes están agrupados en una sola línea con un valor total. Lo que se pide es una línea por cada materia prima (harina, levadura, grasa, sal, bolsita), con su precio y la cantidad que lleva una unidad de producto, como en el ejemplo del pan casero de la clase. Esto les permite saber qué insumo pesa más y ajustar precios cuando aumente. Aclaren además la unidad (por ejemplo, 1 kg de pan o 1 docena de churros).\n• Punto 45: los costos fijos suman $2.851.000 por mes. Falta incluir los impuestos (monotributo, ingresos brutos, tasa municipal) y la comunicación. Si el alquiler de $716.000 es la casa donde viven, separen la parte que corresponde al emprendimiento.\n• Punto 46: está bien no trasladar todo el aumento de golpe, pero sumen cómo van a controlar los costos (por ejemplo, revisar precios de proveedores cada mes) para no perder margen.\n• Punto 47: el detalle del crédito es muy breve. Indiquen cada máquina (amasadora, máquina de churros, heladera, bandejas) con su precio aproximado y el proveedor. Expliquen también en qué se usan los aportes propios que cargaron ($4.600.000 en total) y si incluyen el alquiler y la adecuación del nuevo local.","date":null,"dateText":null}]},{"name":"Sublimados SLVM","cuit":"20458013471","feedback":[]},{"name":"Via segura","cuit":"20344117609","feedback":[]},{"name":"Metalúrgica Trinidad Import Jireh","cuit":"20420659424","feedback":[]},{"name":"Taller de costura y arreglos en general de ropa","cuit":"27293339320","feedback":[]},{"name":"EMPANADAS AL PASO","cuit":"23278057364","feedback":[{"module":1,"status":"APROBADO","text":"APROBADO\n\nLo logrado: la idea está muy bien presentada. Se entiende qué hacen (elaboración propia de empanadas), para quién (trabajadores, estudiantes, familias) y cómo (formato al paso, sin salón). Las tres líneas de sabores muestran que pensaron en distintos públicos.\n\nPara revisar:\n• Punto 1: afirman que la rentabilidad bruta es del 60% al 70% y que el punto de equilibrio se alcanza en tres meses. Son datos importantes, pero en el plan no aparece el cálculo que los respalde, y con los costos del Módulo 6 el margen parece menor (ver la devolución de ese módulo). Les sugerimos sacar esas cifras de la descripción o sostenerlas con la cuenta.\n• Punto 2: los sabores de la línea gourmet y saludable no coinciden del todo con los del Módulo 4 (por ejemplo, allí aparece pollo con verduras). Unifiquen la carta en todo el plan.","date":null,"dateText":null},{"module":2,"status":"APROBADO","text":"APROBADO\n\nLo logrado: es uno de los FODA mejor trabajados. Las oportunidades y amenazas del macroentorno están clasificadas por fuerza (tecnológica, económica, sociocultural, demográfica, política, natural) y cada amenaza tiene una acción concreta en el punto 11.\n\nPara revisar:\n• Punto 7: \"la competencia informal\" es algo externo, no una debilidad propia; corresponde a las amenazas del microentorno (punto 16). Además, \"margen ajustado por costos fijos altos\" contradice lo que dicen en el punto 1 sobre los bajos costos fijos del formato al paso. Revisen cuál de las dos ideas refleja su situación.\n• Punto 8: las acciones no coinciden con las debilidades del punto 7. Aparece \"dependencia del envío\", que no estaba listada, y falta una acción para la capacidad de producción limitada (por ejemplo, producir y congelar en horarios de poca venta).","date":null,"dateText":null},{"module":3,"status":"APROBADO","text":"APROBADO\n\nLo logrado: excelente trabajo de investigación. Los proveedores son locales y con nombre, hay alternativas por rubro, los competidores están bien descriptos y los segmentos de clientes tienen edades, horarios y hábitos de compra concretos (segmentación demográfica, geográfica y conductual).\n\nPara revisar:\n• Punto 14: aclaren a qué corresponde cada precio (suponemos que es la docena) y si es al horno o frita, así la comparación con su precio es directa. Los enlaces son redirecciones de Google; conviene pegar el enlace directo al perfil del competidor.\n• Punto 14: podrían sumar como sustitutos las opciones que mencionan en el punto 16 (panchos, hamburguesas, viandas), con algún precio de referencia.","date":null,"dateText":null},{"module":4,"status":"APROBADO","text":"APROBADO\n\nLo logrado: los productos, sus funciones y las necesidades que resuelven están muy bien relacionados con cada segmento (combo para el trabajador, docena para la familia, congeladas para el freezer). La propuesta de valor es clara: rapidez de comida al paso con calidad casera.\n\nPara revisar:\n• Punto 27: mencionan usar inteligencia artificial para gestionar pedidos y optimizar la producción. Está muy bien, pero expliquen en concreto cómo lo harían (por ejemplo, respuestas automáticas en WhatsApp Business o el registro de ventas por día para planificar cuántas empanadas preparar).\n• Punto 23: para las empanadas congeladas, tengan en cuenta que un producto envasado para vender congelado suele requerir rotulado y registro bromatológico específico; averígüenlo antes de lanzarlo.","date":null,"dateText":null},{"module":5,"status":"NO APROBADO","text":"NO APROBADO\n\nLo logrado: las factibilidades (puntos 29 y 30) citan normas concretas, el proceso productivo es detallado y cuida la higiene, la cadena de frío y la contaminación cruzada, y el local está muy bien descripto.\n\nPara revisar:\n• Puntos 41, 42 y 43: están completos con \"X\". Es una parte central del plan: completen quiénes son los dos integrantes, qué función cumple cada uno, su formación o experiencia y cuántas horas por semana le dedicarán, además de por qué creen que van a tener éxito y cuáles son los roles clave.\n• Punto 39: indiquen quiénes son las dos personas y su relación con el proyecto.\n• Puntos 33 y 36: falta indicar tiempos y capacidad: cuántas empanadas pueden armar por hora y cuántas entran por tanda en el horno. Probablemente el horno sea el cuello de botella en el horario pico; vale la pena calcularlo.\n• Punto 34: dicen que compran las tapas hechas, pero en el Módulo 6 calculan harina para masa casera. Aclaren cuál de las dos opciones usarán.","date":null,"dateText":null},{"module":6,"status":"APROBADO","text":"APROBADO\n\nLo logrado: los costos variables están calculados por docena y con cantidades por ingrediente, la estrategia frente a la inflación (punto 46) es muy concreta, con una regla clara para trasladar aumentos, y el destino del crédito está detallado ítem por ítem con precios.\n\nPara revisar:\n• Punto 44: con sus datos, la docena de carne cuesta unos $12.700, la de jamón y queso unos $10.000 y la de verdura unos $4.500. Falta sumar algunos insumos: las cajas o bolsas (en todas), la masa en la de jamón y queso, y la grasa en la de carne. Si vendieran la docena de carne a $18.000 (precio de referencia de la competencia), el margen bruto sería de alrededor del 30%, menos que el 60% al 70% que mencionan en el Módulo 1.\n• Punto 45: los costos fijos suman $420.000 por mes, pero Salarios está en $0 e Ingresos Brutos también. Incluyan la mano de obra propia (el valor de sus horas de trabajo) y el impuesto provincial, que ustedes mismos citan en el punto 29.\n• Punto 47: los ítems de materia prima suman $400.000, no $350.000 como dice el subtotal; revisen la cuenta. El total pedido al crédito es de $2.500.000 y el aporte propio de $450.000: detallen también en qué se usa el aporte propio.","date":null,"dateText":null}]},{"name":"Sublimaciones y diseños","cuit":"27370901223","feedback":[]},{"name":"SERVICIO DE CADETERIA, TRAMITES Y MENSAJERIA","cuit":"20245263253","feedback":[]},{"name":"Viandas Patricia","cuit":"20140357600","feedback":[]},{"name":"Subli3m","cuit":"27479019369","feedback":[]},{"name":"Graseria","cuit":"27138706619","feedback":[]},{"name":"ECO FESTA","cuit":"27420659615","feedback":[]},{"name":"Meraki tejidos","cuit":"27397977329","feedback":[]},{"name":"Sabores unicos","cuit":"27347007779","feedback":[{"module":1,"status":"APROBADO","text":"APROBADO\n\nLo logrado: la idea es clara y simple de entender: elaborar sándwiches de miga y, más adelante, sumar otros productos de copetín. El rubro (industria alimenticia) está bien elegido.\n\nPara revisar:\n• Punto 1: amplíen un poco la descripción: qué tipo de sándwiches, a quién piensan venderlos (familias, eventos, comercios) y cómo (por pedido, en un local, por redes).\n• Punto 3: el nombre figura como \"SaboresLulu\", pero el emprendimiento está cargado como \"Sabores únicos\". Definan un solo nombre para todo el plan.\n• Punto 5: agreguen la localidad además del barrio (Barrio Libertad) y aclaren si van a producir en la vivienda.","date":null,"dateText":null},{"module":2,"status":"APROBADO","text":"APROBADO\n\nLo logrado: las debilidades son realistas (poco capital, poca experiencia en ventas, producción limitada, falta de clientela) y el punto 8 tiene una acción para cada una.\n\nPara revisar:\n• Punto 6: \"tener ganas de aprender\" es una actitud valiosa, pero piensen en fortalezas más concretas. Una muy importante que no mencionan: una de las integrantes estudia bromatología (punto 42). Ese conocimiento de higiene y manipulación de alimentos es una gran fortaleza.\n• Punto 9 (macroentorno): \"usar redes sociales\" y \"participar en ferias\" son acciones de ustedes, no fuerzas del entorno. Podrían plantearlas como tendencias: por ejemplo, \"crecen las compras por WhatsApp e Instagram\" (tecnológica).\n• Punto 10: \"la competencia de otros emprendimientos\" corresponde al microentorno (punto 16).","date":null,"dateText":null},{"module":3,"status":"APROBADO","text":"APROBADO\n\nLo logrado: identificaron proveedores locales de fiambres y segmentos de clientes razonables, como familias y personas que organizan reuniones o eventos.\n\nPara revisar:\n• Punto 13: falta el proveedor del pan de miga, que es la materia prima principal. Indiquen de qué panadería o fábrica lo comprarían.\n• Punto 14: dos competidores no tienen nombre y en ninguno se sabe a qué corresponde el precio. Los valores de $290.000 y $250.000 parecen un error de carga. Aclaren el precio por la misma cantidad en todos los casos (por ejemplo, la docena de sándwiches de miga simples) para poder comparar. Si no conocen el nombre, pueden averiguarlo pasando por el lugar o buscando en redes.\n• Puntos 18 y 19: el segmento 1 repite la misma frase en los puntos 18, 19 y 20. Describan con más detalle a cada grupo: por ejemplo, cuándo compran, cuánto y qué valoran.","date":null,"dateText":null},{"module":4,"status":"APROBADO","text":"APROBADO\n\nLo logrado: los productos (miga, pebetes, fosforitos, pizzas, bandejas para eventos) y las necesidades que resuelven están bien pensados, sobre todo la bandeja por docena para cumpleaños y reuniones.\n\nPara revisar:\n• Puntos 23 y 24: los productos no coinciden del todo entre los dos puntos y en el 24 la pizza aparece hecha con \"pan, jamón y queso\". Revisen para que cada producto tenga su descripción correcta.\n• Punto 26: la propuesta de valor es general (frescos, ricos, buen precio). Piensen qué los distingue de los otros que venden sándwiches de miga: por ejemplo, a modo ilustrativo, armar bandejas a pedido con los sabores que elija el cliente o entregar en el horario del evento.\n• Punto 28: para sostener la calidad alta, pueden apoyarse en la formación en bromatología de una de las integrantes.","date":null,"dateText":null},{"module":5,"status":"APROBADO","text":"APROBADO\n\nLo logrado: el cuadro del proceso (punto 36) tiene en cuenta la cadena de frío y el control de vencimientos, algo muy importante en este rubro.\n\nPara revisar:\n• Punto 29: respondieron NO, pero la elaboración de alimentos para vender sí está regulada: el Código Alimentario Argentino y la habilitación bromatológica municipal, además del carnet de manipulador de alimentos. Averigüen qué les piden para producir en su casa.\n• Punto 32: \"no es algo que se deba estudiar\" no ayuda a mostrar que el proyecto es posible. Mejor cuenten qué saben hacer y qué experiencia tienen.\n• Punto 35: dicen que no requiere equipamiento, pero en el proceso usan heladera, cuchillos, tablas y recipientes, y en el Módulo 6 piden dinero para herramientas. Listen todo lo que usan y lo que necesitan comprar.\n• Puntos 33 y 36: indiquen cuántos sándwiches pueden preparar por hora o por día y qué paso es el que más tiempo lleva.\n• Punto 43: la respuesta repite la etapa 1 del proceso. Aquí se piden los roles clave: producción, compras, ventas y redes, entrega.","date":null,"dateText":null},{"module":6,"status":"APROBADO","text":"APROBADO\n\nLo logrado: la estrategia frente a la inflación (punto 46) es clara: actualizar precios cada mes según los aumentos de los ingredientes y comparar proveedores.\n\nPara revisar:\n• Punto 44: todos los ingredientes están en una sola línea con un valor total, y no se sabe si ese valor es por sándwich, por docena o por bandeja. Lo que se pide es una línea por cada ingrediente (pan, jamón, queso, mayonesa, envase), con su precio y la cantidad que lleva un producto, como en el ejemplo del pan casero de la clase. Además, los productos 1 y 3 son casi iguales; elijan tres productos distintos.\n• Punto 45: los costos fijos suman $92.000 por mes, pero los impuestos y los salarios están en $0. Incluyan la mano de obra propia (las 30 horas semanales que le dedicarán) y el monotributo cuando se inscriban.\n• Punto 47: piden $1.000.000 de crédito y aportan $50.000. El detalle menciona materia prima y herramientas en general; indiquen cada ítem con cantidad y precio aproximado (por ejemplo, la cortadora de fiambre que mencionan en el punto 35).","date":null,"dateText":null}]},{"name":"Para vender ropa","cuit":"27247190282","feedback":[]},{"name":"I.E.V","cuit":"20376407579","feedback":[]},{"name":"Fresche pastas","cuit":"27393948863","feedback":[{"module":1,"status":"APROBADO","text":"APROBADO\n\nLo logrado: se entiende muy bien el punto de partida (ya elaboran pastas, salsas, dips y escabeches por encargo) y el objetivo (abrir un local con disponibilidad permanente). La lista de productos es clara y variada.\n\nPara revisar:\n• Punto 4: \"Servicios gastronómicos\" suele usarse para restaurantes o catering. Lo que ustedes hacen es elaboración de alimentos (fábrica de pastas frescas y conservas artesanales) con venta al público; conviene ponerlo así.\n• Punto 5: indiquen la localidad junto al barrio La Ribera y, si ya tienen pensada una zona o un local, por qué lo eligieron (paso de gente, cercanía a sus clientes, poca competencia).","date":null,"dateText":null},{"module":2,"status":"APROBADO","text":"APROBADO\n\nLo logrado: el FODA está completo y en el punto 11 cada amenaza tiene una acción concreta, como controlar el consumo de luz y gas o combinar promociones.\n\nPara revisar:\n• Punto 6: no mencionan su mayor fortaleza: ya elaboran y venden por encargo, así que tienen recetas probadas y clientes que los conocen.\n• Punto 7: \"falta de experiencia en el mercado\" no parece coincidir con su situación, porque ya venden. Quizás la debilidad sea la falta de experiencia en atender un local o en manejar mayores volúmenes.\n• Punto 9 (macroentorno): \"conseguir nuevos clientes con promociones y redes\" es una acción de ustedes. Podrían plantearlo como tendencia tecnológica (crecen las compras por redes y WhatsApp).\n• Punto 10: \"competencia de otras fábricas de pastas y supermercados\" es del microentorno (va en el punto 16). En su lugar, podrían sumar una fuerza política-legal, como las exigencias bromatológicas para elaborar alimentos.","date":null,"dateText":null},{"module":3,"status":"APROBADO","text":"APROBADO\n\nLo logrado: los segmentos de clientes están muy bien pensados, en especial la línea sin gluten y los comercios gastronómicos para ventas por volumen. Las oportunidades y amenazas del microentorno son coherentes.\n\nPara revisar:\n• Punto 13: los proveedores están cargados de forma genérica (\"Distribuidora mayorista de alimentos\"). Pongan los nombres concretos de a quién le compran hoy, ya que trabajan por encargo, y sumen el proveedor de quesos y fiambres para los rellenos.\n• Punto 14: tres competidores tienen precio $0 y no se sabe a qué producto corresponden los $16.000. Averigüen el precio de un mismo producto en todos (por ejemplo, la caja de sorrentinos o el kilo de tallarines), así pueden fijar el suyo con referencia.\n• Punto 19: para el segmento sin gluten, tengan en cuenta que las personas celíacas necesitan garantía de que no hay contaminación cruzada con harina de trigo. Eso puede requerir un espacio o un horario de producción separado y una habilitación específica (sin TACC). Averígüenlo antes de ofrecerlo.","date":null,"dateText":null},{"module":4,"status":"APROBADO","text":"APROBADO\n\nLo logrado: la propuesta de valor es clara y realista: frescura, variedad, rellenos abundantes y la practicidad de resolver una comida casera sin tener que hacerla desde cero.\n\nPara revisar:\n• Punto 25: las necesidades de sorrentinos, ravioles y tallarines son muy parecidas. Piensen si cada producto apunta a un momento distinto; por ejemplo, a modo ilustrativo, los tallarines para la comida rápida de la semana y los sorrentinos para el almuerzo del domingo.\n• Punto 27: la variedad de rellenos y la línea sin TACC son buenas ideas. Den ejemplos concretos de los rellenos nuevos que piensan ofrecer.\n• Punto 23: los escabeches y dips envasados para vender se consideran conservas; averigüen si necesitan registro de producto y rotulado especial además de la habilitación del local.","date":null,"dateText":null},{"module":5,"status":"APROBADO","text":"APROBADO\n\nLo logrado: la factibilidad legal identifica bien el Código Alimentario y la bromatología municipal, el proceso productivo está completo y el equipo tiene roles definidos y complementarios (producción y ventas por un lado, atención, compras y local por otro).\n\nPara revisar:\n• Punto 30: respondieron NO; piensen si hay cuestiones ambientales a cuidar, como la gestión de residuos orgánicos y envases.\n• Puntos 33 y 36: falta indicar tiempos y capacidad: cuántas planchas o kilos de pasta pueden hacer por día y qué etapa es la más lenta (por ejemplo, el armado de sorrentinos). Ese dato les dirá si la máquina de ravioles y tallarines que quieren comprar resuelve el cuello de botella.\n• Punto 36: en la etapa 1, la columna \"interno o tercerizado\" dice \"Proveedores\"; la compra es una tarea interna, aunque los insumos vengan de proveedores.","date":null,"dateText":null},{"module":6,"status":"APROBADO","text":"APROBADO\n\nLo logrado: los costos fijos son completos e incluyen alquiler, impuestos y asesoramiento contable, que muchos emprendimientos olvidan.\n\nPara revisar:\n• Punto 44: el queso, la ricota y el jamón tienen valor $0, por lo que el costo de sorrentinos y ravioles queda incompleto. Además no se indica la unidad de producto (¿una caja, una plancha, un kilo?). Definan la unidad de venta y carguen la cantidad y el precio de cada ingrediente, sumando el envase y la etiqueta. En tallarines, 10 huevos por kilo de harina es razonable, pero confirmen que la unidad sea 1 kg de pasta.\n• Punto 45: los costos fijos suman $650.000 por mes, pero Salarios está en $0. Incluyan la mano de obra propia: entre las dos dedicarán 70 horas por semana y ese trabajo tiene que estar en el precio.\n• Punto 47: piden $3.000.000 de crédito y aportan $200.000. El detalle es una lista de ítems; agreguen la cantidad y un precio aproximado de cada uno (sobadora, amasadora, máquina de pastas, freezer, balanza, mesada), y qué parte es para el acondicionamiento del local.","date":null,"dateText":null}]},{"name":"Viandas caseras","cuit":"27359156788","feedback":[]},{"name":"El faro","cuit":"27460723162","feedback":[]},{"name":"Librería cata","cuit":"27290699628","feedback":[{"module":1,"status":"NO APROBADO","text":"NO APROBADO\n\nLo logrado: la idea, la ubicación y el objetivo social (acercar libros y útiles al barrio 70 Viviendas) están claros, y ya distinguen tres tipos de oferta.\n\nPara revisar (importante):\n• Puntos 1 y 2: recuerden que el programa no financia emprendimientos de compra y venta sin agregado de valor (comprar un producto y venderlo igual). Tal como está planteado, casi todo el proyecto es reventa de libros y útiles. La parte que sí agrega valor son los servicios: fotocopias, impresiones, anillados, plastificados y pedidos por encargo. Les sugerimos reformular el proyecto poniendo esos servicios en el centro y sumar otros que impliquen trabajo propio; por ejemplo, a modo ilustrativo: impresión de trabajos prácticos, armado de kits escolares por grado, personalización de cuadernos y etiquetas, o carteles y láminas. Consúltenlo con su mentor.","date":null,"dateText":null},{"module":2,"status":"NO APROBADO","text":"NO APROBADO\n\nLo logrado: las fortalezas y debilidades son sinceras y en el punto 8 hay una acción para cada debilidad.\n\nPara revisar:\n• Puntos 9, 10 y 11: están sin completar (solo tienen un punto). Es una parte obligatoria del módulo. Tienen que pensar qué pasa en el entorno que no pueden controlar y que puede ayudarlos o perjudicarlos. Algunos ejemplos ilustrativos para una librería: el calendario escolar y la temporada de inicio de clases (sociocultural), la inflación en los precios de útiles (económica), el uso de billeteras virtuales y pedidos por WhatsApp (tecnológica), la cantidad de familias con chicos en edad escolar en el barrio (demográfica) o programas de entrega de útiles del Estado (política). Después, en el punto 11, escriban qué harían frente a cada amenaza.\n• Punto 6: \"voluntad\", \"organización\" y \"responsabilidad\" son cualidades personales valiosas, pero piensen en fortalezas del emprendimiento: por ejemplo, estar cerca de una escuela o que no haya otra librería en el barrio.\n• Punto 7: \"competencia\" es algo externo; corresponde a las amenazas (punto 16).","date":null,"dateText":null},{"module":3,"status":"NO APROBADO","text":"NO APROBADO\n\nLo logrado: identificaron proveedores mayoristas con nombre y los segmentos de clientes (estudiantes de distintas edades, padres y docentes) están bien elegidos y caracterizados.\n\nPara revisar:\n• Punto 14: está vacío salvo \"No hay en mi barrio\". Que no haya librerías en el barrio es una muy buena noticia, pero igual hay competencia: las librerías del centro o de barrios cercanos, los supermercados y kioscos que venden útiles, y las compras por internet. Carguen al menos tres con nombre, ubicación y precios de algunos productos (por ejemplo, el cuaderno de 84 hojas o la fotocopia), para poder comparar.\n• Puntos 15 y 16: varias oportunidades y amenazas son internas (\"somos nuevos\", \"poco dinero\", \"no tenemos local\", \"horarios limitados\"). Las del microentorno tienen que ver con proveedores, competidores, sustitutos, clientes y barreras de entrada. Además, en el punto 16 dicen que no tienen local, pero en el 37 dicen que trabajarán en un local en su hogar; revisen.\n• Punto 22: la pregunta es si venden solo al consumidor final o también a empresas u organizaciones. Podrían pensar en vender a escuelas, docentes o comercios del barrio (impresiones, fotocopias por cantidad).","date":null,"dateText":null},{"module":4,"status":"APROBADO","text":"APROBADO\n\nLo logrado: los productos están bien descriptos y la idea de armar combos de útiles es útil para las familias.\n\nPara revisar:\n• Punto 23: todos los productos son de reventa. Incluyan los servicios propios (fotocopias, impresiones, anillados, plastificados), que son los que dan valor agregado al emprendimiento y los que el programa puede acompañar.\n• Punto 26: la propuesta de valor podría apoyarse en lo que mencionan en el punto 40: la cercanía. Las familias del barrio ya no tendrían que ir lejos a buscar útiles o hacer fotocopias.\n• Punto 27: los combos son una buena idea. Para que sea innovador, podrían armarlos según la lista de útiles de cada escuela y grado del barrio (ejemplo ilustrativo).","date":null,"dateText":null},{"module":5,"status":"APROBADO","text":"APROBADO\n\nLo logrado: el equipamiento está bien detallado y el equipo tiene los roles claros: una persona a cargo de compras y stock y otra de ventas y atención.\n\nPara revisar:\n• Puntos 33 y 36: el proceso describe la compra y venta de mercadería. Sumen el proceso de los servicios (por ejemplo: recibir el archivo o el original, imprimir o fotocopiar, anillar o plastificar, entregar), con tiempos aproximados de cada paso. Así se ve el trabajo propio del emprendimiento.\n• Punto 37: está bien descripto. Aclaren si el espacio necesita alguna adecuación (instalación eléctrica para la impresora y la plastificadora, por ejemplo).","date":null,"dateText":null},{"module":6,"status":"APROBADO","text":"APROBADO\n\nLo logrado: los productos del punto 44 están bien identificados con su costo, la estrategia frente a la inflación es concreta (actualizar según proveedor, avisar por WhatsApp, comprar cuando está más barato) y el destino del crédito está detallado.\n\nPara revisar:\n• Punto 44: en la fotocopia, separen el costo de la hoja, la tinta o tóner y el desgaste de la máquina. Les va a servir para fijar el precio del servicio, que es la parte con más valor agregado.\n• Punto 45: los costos fijos suman $70.000 por mes, pero no hay impuestos ni salarios. Incluyan el monotributo y los demás impuestos cuando se inscriban, y la mano de obra propia (40 horas semanales entre los dos).\n• Punto 47: piden $1.000.000 de crédito: la mitad para mercadería y la mitad para equipamiento. Tengan en cuenta que el crédito apunta a actividades con agregado de valor; conviene que la mayor parte se destine al equipamiento de los servicios (impresora, plastificadora, guillotina, anilladora). Revisen también el aporte propio de $50.080, que parece un error de carga.","date":null,"dateText":null}]},{"name":"Vm caprichito's","cuit":"27431238603","feedback":[]},{"name":"Indumetaria","cuit":"27393947549","feedback":[{"module":1,"status":"APROBADO","text":"APROBADO\n\nLo logrado: el emprendimiento es de producción propia (pan casero, budines, bizcochuelos, tortas y tartas), con agregado de valor, y la localización está indicada.\n\nPara revisar:\n• Punto 1: la descripción es muy breve (\"producción propia\"). Cuenten de qué se trata: qué van a elaborar, para quién (por ejemplo, tortas personalizadas para cumpleaños), cómo van a vender (por encargo, por redes) y desde dónde.\n• En el sistema el emprendimiento figura como \"Indumentaria\", pero el proyecto es de pastelería y se llama \"Mana\". Revisen con el mentor que el nombre esté bien cargado.","date":null,"dateText":null},{"module":2,"status":"APROBADO","text":"APROBADO\n\nLo logrado: identificaron un riesgo muy real del trabajo por encargo (que encarguen y no paguen) y propusieron una solución concreta: cobrar seña. En el punto 9 clasificaron las oportunidades por fuerza del macroentorno.\n\nPara revisar:\n• Punto 7: \"competir con precios bajos\" y \"mucha competencia\" son cosas del entorno (amenazas). Las debilidades son internas; por ejemplo, a modo ilustrativo: producir en la cocina de la casa, tener un horno chico o no tener experiencia en ventas.\n• Punto 9: \"es algo que podemos emprender en casa\" es una característica del emprendimiento, no una fuerza económica del entorno.\n• Punto 10: \"clientes que compran en lugares conocidos\", \"no saber usar bien las redes\" y \"competencia de panaderías\" no son del macroentorno: dos son del microentorno (clientes y competencia) y una es una debilidad propia. Busquen fuerzas externas, como el aumento de la harina, el azúcar y la manteca (económica) o las exigencias bromatológicas (política-legal).","date":null,"dateText":null},{"module":3,"status":"APROBADO","text":"APROBADO\n\nLo logrado: los competidores directos tienen nombre, ubicación y redes, e incluyeron sustitutos como supermercados y heladerías (tortas heladas), que es lo que pide el punto 14.\n\nPara revisar:\n• Punto 13: los proveedores son genéricos (\"Mayoristas\", \"Supermercados\", \"Kiosco\"). Pongan nombres concretos de dónde comprarán.\n• Punto 14: los precios ($20, $25, $27) parecen estar cargados en miles y no se sabe de qué producto. Indiquen, por ejemplo, el precio de una torta de 1 kg en cada competidor.\n• Puntos 17 a 21: las respuestas son de una o dos palabras. Desarrollen un poco más: en el 17, cómo se diferenciarían; en el 19, qué compran, cuándo y qué valoran; y en el 19 y 20 expliquen qué comercios serían sus clientes y para qué compran (\"Festejos\" no alcanza para entenderlo).","date":null,"dateText":null},{"module":4,"status":"APROBADO","text":"APROBADO\n\nLo logrado: los productos están definidos y la personalización de tortas para cada festejo es un buen diferencial.\n\nPara revisar:\n• Punto 24: describan las características de cada producto (tamaños, sabores, rellenos, decoraciones que ofrecen).\n• Punto 25: en el bizcochuelo dice \"el quien no tiene mujer tiempo\"; revisen la redacción, la idea es \"quien no tiene tiempo\".\n• Punto 27: la personalización está bien; den ejemplos de qué personalizan (temáticas infantiles, nombres, fotos comestibles, tortas para dietas especiales) para que se vea lo distinto.\n• Punto 28: expliquen cómo cuidan la calidad además de hacerlo en el momento (ingredientes que eligen, higiene, conservación).","date":null,"dateText":null},{"module":5,"status":"APROBADO","text":"APROBADO\n\nLo logrado: el cuadro del proceso (punto 36) sigue el orden correcto, desde la compra hasta el envasado y la entrega, y el equipamiento básico está listado.\n\nPara revisar:\n• Punto 29: además del monotributo y la habilitación, para elaborar alimentos se aplica el Código Alimentario Argentino y la habilitación bromatológica municipal (y el carnet de manipulador). Averigüen qué les piden para producir en casa.\n• Puntos 33 y 36: agreguen tiempos (cuánto lleva una torta desde la masa hasta la decoración), temperaturas de horneado y cuántas tortas pueden hacer por día. El horno suele ser el cuello de botella.\n• Punto 37: \"En nuestra casa\" es muy breve. Describan el espacio (cocina, mesada, dónde guardan los insumos) y si necesitan adecuarlo.\n• Punto 42: en formación dice \"Ahora\" y en dedicación \"Cuando se solicita\". Cuenten qué experiencia tienen (cursos, años haciendo tortas) y estimen cuántas horas por semana le dedicarán. Definan también quién se ocupa de las ventas, las redes y las compras, porque las dos tienen la misma función.","date":null,"dateText":null},{"module":6,"status":"APROBADO","text":"APROBADO\n\nLo logrado: identificaron los ingredientes de cada producto y cargaron costos fijos de luz, gas, transporte y limpieza.\n\nPara revisar:\n• Punto 44: todos los ingredientes están en una sola línea con un valor total. Lo que se pide es una línea por ingrediente (harina, azúcar, huevos, manteca, dulce, crema, caja), con su precio y la cantidad que lleva cada producto, como en el ejemplo del pan casero de la clase. Así van a saber qué insumo pesa más en el costo y cuánto subir si aumenta.\n• Punto 45: los costos fijos suman $220.000 por mes. Faltan los impuestos que ustedes mismos mencionan en el punto 29 (monotributo, rentas) y la mano de obra propia: su trabajo tiene que estar en el precio.\n• Punto 46: \"actualizar según la inflación\" es correcto pero muy breve. Indiquen cada cuánto revisarán los precios y qué harán para controlar costos (comprar por mayor, comparar proveedores).\n• Punto 47: piden $3.000.000 de crédito. El detalle es una lista general; indiquen cada ítem con cantidad y precio aproximado (por ejemplo, el horno industrial y la batidora) y en qué usarán el aporte propio de $100.000.","date":null,"dateText":null}]},{"name":"Quantum 3D","cuit":"20413391092","feedback":[]},{"name":"Fogón del pago","cuit":"20372968606","feedback":[]},{"name":"Hilo \u0026 Ilucion","cuit":"27351769810","feedback":[]},{"name":"Elaboraciones Catalina","cuit":"27224222918","feedback":[]},{"name":"Arte en partes impresiones 3d","cuit":"23387963979","feedback":[]},{"name":"Singueria","cuit":"27264675346","feedback":[]},{"name":"Muebles industriales","cuit":"20339659592","feedback":[]},{"name":"Rotiseria","cuit":"27439541976","feedback":[{"module":1,"status":"APROBADO","text":"APROBADO\n\nLo logrado: el rubro y la modalidad están claros: rotisería con elaboración propia, local físico en el barrio Eva Perón I y pedidos a domicilio.\n\nPara revisar:\n• Punto 1: \"vender todo tipo de comida para rotisería\" es muy amplio. Cuenten qué tipo de comida van a elaborar, para quién y qué los distingue (por ejemplo, comida casera del día a precio accesible).\n• Punto 2: los productos que mencionan aquí (pollo asado, hamburguesas, lomos, viandas, menú del día) no coinciden con los del Módulo 4 (empanadas, pizzas, pollo al horno, milanesas, pastas). Definan una carta y úsenla igual en todo el plan.","date":null,"dateText":null},{"module":2,"status":"APROBADO","text":"APROBADO\n\nLo logrado: las oportunidades y amenazas del macroentorno están bien elegidas y explicadas (redes sociales, pagos digitales, inflación, poder adquisitivo, cambio de gustos), y el punto 11 tiene una acción para cada amenaza.\n\nPara revisar:\n• Punto 6: \"responsabilidad\", \"trabajo en equipo\" y \"compromiso\" son cualidades valiosas pero muy generales. Piensen qué fortalezas concretas tendrá la rotisería; por ejemplo, a modo ilustrativo: recetas caseras probadas, ubicación en un barrio sin muchas opciones o el reparto propio.\n• Punto 7: \"mucha competencia\" no es una debilidad propia sino una amenaza del entorno (va en el punto 16).","date":null,"dateText":null},{"module":3,"status":"APROBADO","text":"APROBADO\n\nLo logrado: muy buen trabajo con los competidores: tienen nombre, dirección, productos y qué los diferencia. Las oportunidades y amenazas del microentorno están ordenadas por fuerza (proveedores, competencia, clientes, barreras de ingreso) y los segmentos de clientes están bien caracterizados.\n\nPara revisar:\n• Punto 13: los proveedores figuran de forma genérica (\"Carnicería del barrio\", \"Verdulería local\"). Pongan los nombres de los comercios y, si pueden, una alternativa para la carne y el pollo, que son los insumos principales.\n• Punto 14: indiquen a qué producto corresponde cada precio (¿una docena de empanadas? ¿un pollo con papas?) para poder comparar con el suyo. En redes, pongan el enlace o el usuario de cada perfil.\n• Punto 22: dicen que también venderán a empresas y organizaciones, pero no cuáles. Si es así, piensen en ejemplos concretos (viandas para comercios u oficinas del barrio) o aclaren que el foco es el consumidor final.","date":null,"dateText":null},{"module":4,"status":"APROBADO","text":"APROBADO\n\nLo logrado: los productos están bien descriptos y la propuesta de valor es clara (comida casera, fresca, a precio accesible, con delivery).\n\nPara revisar:\n• Punto 25: varias respuestas describen beneficios generales y no la necesidad que resuelve cada producto. Por ejemplo, en el Producto 3 dice \"ofrecer precios accesibles\". Piensen para cada uno qué problema le resuelve al cliente; a modo de ejemplo, el pollo con papas resuelve el almuerzo familiar del domingo sin cocinar.\n• Punto 27: los combos familiares y los pedidos por WhatsApp son útiles, pero muchas rotiserías ya lo hacen. Piensen algo propio que los distinga; por ejemplo, un menú del día que cambie y se publique cada mañana, o viandas semanales por suscripción (ejemplos ilustrativos).","date":null,"dateText":null},{"module":5,"status":"APROBADO","text":"APROBADO\n\nLo logrado: identificaron las normas de higiene, habilitación y residuos, el proceso está ordenado por etapas y el equipo tiene las funciones bien repartidas (una persona en cocina y otra en ventas, pedidos y limpieza), con 40 horas cada una.\n\nPara revisar:\n• Punto 29: averigüen en concreto qué pide la Municipalidad de Villa Mercedes para habilitar una rotisería en una vivienda (habilitación bromatológica, carnet de manipulador, condiciones del espacio). Puede requerir adecuaciones que tengan que incluir en la inversión.\n• Puntos 33 y 36: agreguen tiempos y capacidad: cuántos pollos entran en el horno por tanda, cuánto tarda cada uno, cuántas porciones pueden preparar en el horario de mayor demanda. Eso les marca el cuello de botella.","date":null,"dateText":null},{"module":6,"status":"APROBADO","text":"APROBADO\n\nLo logrado: los costos fijos son muy completos (incluyen impuestos, contador, mantenimiento, envases y limpieza) y la estrategia frente a la inflación es concreta: revisión mensual, ajuste gradual y comparación con otras rotiserías.\n\nPara revisar:\n• Punto 44: en cada producto cargaron un solo ingrediente (carne, queso, pollo). Para conocer el costo real tienen que sumar todos: en la empanada, la tapa o masa, la cebolla, el huevo y la grasa; en la pizza, la masa y la salsa; en el pollo, las papas, el aceite y la guarnición. Agreguen también el envase. Además indiquen la unidad de venta (¿una empanada o una docena?).\n• Punto 45: los costos fijos suman $175.000 por mes, pero Salarios está en $0. Incluyan la mano de obra propia: dedicarán 80 horas por semana entre los dos y ese trabajo tiene que estar en el precio.\n• Punto 47: piden $3.000.000 de crédito y aportan $340.000. El detalle es general; indiquen cada equipo (horno, heladera, freezer, cocina) con su precio aproximado y cuánto destinan a la mejora de las instalaciones y a la materia prima inicial.","date":null,"dateText":null}]},{"name":"Elaboración y venta de hamburguesas artesanales con sabores diferentes y combinaciones utilizando ingredientes de calidad","cuit":"27277635254","feedback":[]},{"name":"Mantenimiento integral de espacios verdes y limpieza de pavimento","cuit":"20258905696","feedback":[]},{"name":"Polleria","cuit":"27370901533","feedback":[]},{"name":"Rompe el Molde","cuit":"27279536768","feedback":[]},{"name":"Creaciones Gaeliana","cuit":"27341068822","feedback":[{"module":1,"status":"APROBADO","text":"APROBADO\n\nLo logrado: el emprendimiento tiene un claro agregado de valor (producción artesanal a crochet y en malla canvas) y la idea de sumar venta online está bien planteada.\n\nPara revisar:\n• Punto 1: la descripción es muy breve (\"Creaciones artesanales con hilados\"). Amplíenla con lo que cuentan después: qué productos, para quién y cómo los van a vender.\n• Punto 3: el nombre figura como \"Creaciones Gaeli\" y en el sistema como \"Creaciones Gaeliana\"; unifiquen.\n• Punto 4: \"Artesanías, pinturas, etc.\" es correcto en general; podrían precisarlo como \"Artesanías textiles / tejido a crochet\".","date":null,"dateText":null},{"module":2,"status":"APROBADO","text":"APROBADO\n\nLo logrado: muy buen FODA. Las fortalezas son concretas (dominio de técnicas, combinación de crochet, canvas y costura, trabajo a pedido), las oportunidades y amenazas están clasificadas por fuerza del macroentorno y los puntos 8 y 11 tienen una acción para cada caso.\n\nPara revisar:\n• Punto 10: la tercera amenaza (\"otros emprendimientos y productos industrializados\") es del microentorno (competencia y sustitutos); de hecho ya la incluyeron en el punto 16. Podrían reemplazarla por otra fuerza externa; por ejemplo, a modo ilustrativo: la apertura de importaciones de ropa y accesorios (política/económica).","date":null,"dateText":null},{"module":3,"status":"APROBADO","text":"APROBADO\n\nLo logrado: los proveedores están identificados con nombre y con alternativas; las oportunidades y amenazas del microentorno están bien ordenadas por fuerza, y los tres segmentos de clientes están muy bien caracterizados, con roles de decisor y comprador.\n\nPara revisar:\n• Punto 14: dos de los competidores (Marina Lanas y Ely Lanas) son mercerías que venden insumos, y Marina Lanas también figura como su proveedora. Si además venden tejidos terminados está bien incluirlos, pero aclárenlo; si no, conviene reemplazarlos por otras tejedoras o tiendas de accesorios artesanales.\n• Punto 14: en \"Factor que los diferencia\" escribieron cómo se diferencian ustedes, en lugar de qué distingue a cada competidor. Indiquen qué hace bien cada uno (precio, variedad, redes, local) y aclaren a qué producto corresponde el precio (por ejemplo, una cartera mediana).","date":null,"dateText":null},{"module":4,"status":"APROBADO","text":"APROBADO\n\nLo logrado: los productos, sus funciones y las necesidades que resuelven están muy bien desarrollados, y la propuesta de valor es clara: diseño original, personalización y terminaciones de calidad en productos únicos hechos a mano.\n\nPara revisar:\n• Punto 27: la innovación en diseño y combinación de materiales está bien planteada. Para hacerla más concreta, den uno o dos ejemplos de una colección o producto nuevo que piensen lanzar.\n• Punto 26: mencionan venta mayorista; tengan en cuenta que en lo artesanal el tiempo de producción limita las cantidades. Vale la pena pensar qué productos se pueden ofrecer por mayor sin perder la calidad.","date":null,"dateText":null},{"module":5,"status":"APROBADO","text":"APROBADO\n\nLo logrado: el proceso productivo está bien descripto, de la planificación del diseño al embalaje, y el espacio de trabajo en la vivienda está bien organizado.\n\nPara revisar:\n• Punto 29: aunque no haya normas que obstaculicen la actividad, para vender formalmente necesitan inscribirse en el monotributo y en Ingresos Brutos y, si hacen ventas en un espacio, la habilitación municipal.\n• Punto 36: en la columna \"interno o tercerizado\" pusieron \"X\". Completen si cada etapa es interna o tercerizada. Agreguen también tiempos: cuántas horas lleva una cartera, una prenda o una alfombra. En el trabajo artesanal el tejido es casi siempre el cuello de botella.\n• Punto 42: la dedicación es de 8 y 6 horas por semana. Con productos que llevan muchas horas de tejido, revisen si ese tiempo alcanza para la producción que esperan y para atender los pedidos.","date":null,"dateText":null},{"module":6,"status":"NO APROBADO","text":"NO APROBADO\n\nPara revisar (importante): el Módulo 6 está completo con datos de prueba (\"Vv\", \"Bb\", \"$3\", \"Fr\", \"Rfgg\"), así que no se puede evaluar. Es la parte del plan que muestra si el emprendimiento es rentable y en qué se usará el crédito, por lo que es fundamental completarla:\n• Punto 44: elijan sus tres productos principales (por ejemplo, cartera a crochet, top y alfombra) y carguen cada material por separado (hilo, malla, forro, cierre, etiqueta), con precio y cantidad por producto, como en el ejemplo del pan casero de la clase. Sumen la mano de obra propia según las horas que lleva cada pieza.\n• Punto 45: carguen los costos fijos reales por mes (luz, internet, monotributo, publicidad en redes, etc.).\n• Punto 46: expliquen cómo van a actualizar precios ante la inflación (cada cuánto, en base a qué).\n• Punto 47: los montos cargados suman $3.000.000 de crédito y $1.460.000 de aporte propio, pero el detalle dice \"Rfgg\". Describan qué comprarán con cada parte (por ejemplo, máquina de coser, hilados, mallas, estanterías) con precio aproximado.","date":null,"dateText":null}]},{"name":"Panadería:Dulce miga","cuit":"27458006356","feedback":[]},{"name":"Elaboración de pan de masa madre","cuit":"27334291184","feedback":[]},{"name":"Alquimia","cuit":"27354756116","feedback":[]},{"name":"Estampados Personalizados de Indumentaria","cuit":"27354757066","feedback":[]},{"name":"Entre Ideas-Diseños creativos","cuit":"23372968354","feedback":[]},{"name":"Amasar","cuit":"27422783658","feedback":[]},{"name":"CG IMPRESIONES","cuit":"27390905691","feedback":[]},{"name":"TALLER DE BICICLETERIA","cuit":"20321592016","feedback":[]},{"name":"Patitas con estilo","cuit":"27264676873","feedback":[]},{"name":"sublimaciones de maximo","cuit":"20482691278","feedback":[]},{"name":"Pequeño Octi","cuit":"27408424718","feedback":[]},{"name":"Química","cuit":"20366329197","feedback":[]},{"name":"Venta de lencería","cuit":"27271583821","feedback":[]},{"name":"Esperanza Gaucha-Taller Criollo","cuit":"20279537352","feedback":[]},{"name":"Tinta y Punto","cuit":"23304439084","feedback":[]},{"name":"P de papel","cuit":"27348798591","feedback":[]},{"name":"Las tapas de José","cuit":"20341047669","feedback":[]},{"name":"Fletero Amitrano","cuit":"20359155248","feedback":[]},{"name":"CONFECCIONES FC","cuit":"23409093744","feedback":[]},{"name":"La pastelería de magui","cuit":"27358838672","feedback":[]},{"name":"Gráfica Santino","cuit":"20135327663","feedback":[]},{"name":"IMPRONTA","cuit":"27358842777","feedback":[]},{"name":"Sublimados de ropa","cuit":"27362611275","feedback":[]},{"name":"Taller de herreria","cuit":"27436908097","feedback":[{"module":1,"status":"APROBADO","text":"APROBADO\n\nLo logrado: el rubro (metalmecánica) está bien definido y el emprendimiento tiene agregado de valor: fabricación propia en hierro.\n\nPara revisar:\n• Puntos 1 y 2: la descripción es muy general (\"lo que sea en hierro... de todo un poco\"). Definan con qué productos van a empezar. Además, aquí mencionan mesas, sillas, muebles y cestos, pero en el Módulo 4 los productos principales son portones, rejas, puertas, estructuras y reparaciones. Unifiquen para que el plan sea coherente.\n• Punto 5: indiquen la localidad y el barrio, además de la dirección. La descripción del portón no hace falta.","date":null,"dateText":null},{"module":2,"status":"APROBADO","text":"APROBADO\n\nLo logrado: muy buen FODA. Las fortalezas y debilidades son concretas, las oportunidades del macroentorno están bien elegidas (construcción, muebles personalizados, tecnología, programas de financiamiento) y los puntos 8 y 11 tienen acciones claras para cada caso, como hacer presupuestos con validez limitada.\n\nPara revisar:\n• Punto 7: \"dependencia del costo de los materiales\" depende del entorno (inflación) y ya aparece como amenaza en el punto 10; podrían reemplazarla por una debilidad interna, por ejemplo la falta de experiencia en ventas o en hacer presupuestos.\n• Punto 10: \"competencia en el mercado\" es del microentorno (va en el punto 16, donde ya la incluyeron).","date":null,"dateText":null},{"module":3,"status":"APROBADO","text":"APROBADO\n\nLo logrado: los competidores están muy bien identificados (nombre, dirección, especialidad y contacto) y los segmentos de clientes están bien pensados: particulares, comercios, construcción y empresas.\n\nPara revisar:\n• Punto 13: los proveedores son genéricos (\"Ferreterías y corralones locales\"). Pongan nombres concretos de dónde comprarán el hierro, los perfiles y la pintura. En el Proveedor 2 se repitió el nombre en \"Ítem que provee\".\n• Punto 14: todos los precios están en $0. Averigüen algunos precios de referencia (por ejemplo, el metro cuadrado de reja o un portón estándar) para poder fijar los suyos.\n• Punto 15: la cuarta oportunidad empieza con \"1.\"; revisen el formato.","date":null,"dateText":null},{"module":4,"status":"APROBADO","text":"APROBADO\n\nLo logrado: los productos y sus características están bien descriptos, y la posibilidad de elegir medidas, colores y diseños es un buen diferencial.\n\nPara revisar:\n• Punto 25: en lugar de la necesidad que resuelve cada producto, se repitió el nombre del producto. Completen qué problema le soluciona al cliente; por ejemplo, a modo ilustrativo, las rejas resuelven la necesidad de seguridad de una familia que deja la casa sola durante el día.\n• Punto 26: la propuesta de valor es correcta pero general. Piensen qué los distinguiría de Rejas 3B o AC Metalúrgica: por ejemplo, el tiempo de entrega, el diseño de muebles industriales o la atención a pequeños trabajos que los talleres grandes no toman.\n• Punto 28: expliquen cómo aseguran la calidad (tipo de soldadura, tratamiento antióxido, terminaciones).","date":null,"dateText":null},{"module":5,"status":"APROBADO","text":"APROBADO\n\nLo logrado: el cuadro del proceso (punto 36) está muy bien armado, desde la medición hasta la pintura y la entrega, y el equipamiento incluye los elementos de seguridad.\n\nPara revisar:\n• Puntos 29, 30 y 31: respondieron NO a las tres. Un taller de soldadura en un garaje puede generar ruido de amoladora, chispas y humos que molesten a los vecinos, y necesita habilitación municipal. Revisen estas respuestas y cuenten qué medidas tomarán (horarios, aislación, ventilación).\n• Factibilidad técnica: como vimos en el módulo, la soldadura puede requerir conexión trifásica o una instalación eléctrica reforzada. Verifiquen si el garaje la tiene.\n• Punto 33: la descripción es de una línea; pueden resumir lo que tan bien detallaron en el punto 36 y agregar tiempos (cuánto lleva una reja o un portón).\n• Punto 37: describan el garaje (medidas, ventilación, instalación eléctrica).\n• Puntos 40 a 42: la motivación habla de \"un pasatiempo\" y el éxito se basa en \"esfuerzo y dedicación\". Para un plan que pide un crédito, cuenten por qué este negocio puede funcionar (demanda, experiencia en soldadura). En el punto 42, la formación del soldador quedó incompleta (\"Soldador es\") y la función de la segunda integrante dice su profesión en lugar de su rol en el taller (por ejemplo, ventas y administración).","date":null,"dateText":null},{"module":6,"status":"NO APROBADO","text":"NO APROBADO\n\nLo logrado: la estrategia frente a la inflación es muy acertada para este rubro: pedir anticipo al cliente para comprar los materiales.\n\nPara revisar:\n• Punto 44: todos los valores están en $0, así que no se puede calcular el costo. Elijan un producto concreto con medidas (por ejemplo, una reja de 1 x 1,20 m) y carguen cada material por separado con precio y cantidad: metros de caño o hierro, electrodos, discos, pintura. Sumen las horas de trabajo como mano de obra propia.\n• Punto 45: los montos ($200 de luz, $50 de limpieza) parecen de prueba y hay renglones con \"...\". Carguen los costos mensuales reales: luz (la soldadora consume bastante), comunicaciones, monotributo, etc.\n• Punto 47: los montos cargados suman unos $1.045.000 de crédito y $50.000 de aporte propio, y el detalle menciona solo materiales. Si necesitan comprar una soldadora, amoladora u otras herramientas, inclúyanlas con precio. Revisen los montos de $5.000 y $10.000, que parecen de prueba.","date":null,"dateText":null}]},{"name":"herrería artesanal El vencedor","cuit":"20253944413","feedback":[]},{"name":"Confecciones del sol","cuit":"20316028757","feedback":[]},{"name":"Química lauti","cuit":"20468067642","feedback":[{"module":1,"status":"NO APROBADO","text":"NO APROBADO\n\nLo logrado: el proyecto está bien explicado: qué productos, para quién (hogares, comercios e instituciones) y cómo (venta desde el domicilio con entrega sin cargo).\n\nPara revisar (importante):\n• Puntos 1 y 2: el proyecto está planteado como \"comercialización\" de productos de limpieza, y en el punto 33 dicen que es compra y venta. Recuerden que el programa no financia emprendimientos de compra-venta sin agregado de valor. Les sugerimos reformularlo para que incluya una etapa propia de producción: por ejemplo, comprar materia prima concentrada o a granel y elaborar, diluir, fraccionar, envasar y etiquetar con marca propia (ya mencionan un proveedor de envases y materias primas). Consulten con su mentor si esa modalidad cumple con el requisito.\n• Punto 3: el nombre es \"Química Lili\", pero en el sistema figura como \"Química Lauti\"; unifiquen.\n• Punto 4: \"Industria química\" corresponde a elaboración; si solo revenden, el rubro sería comercio. Es otra razón para sumar la etapa productiva.","date":null,"dateText":null},{"module":2,"status":"APROBADO","text":"APROBADO\n\nLo logrado: las debilidades son realistas (poco capital, espacio reducido, pocos clientes al inicio) y el punto 8 tiene una acción para cada una.\n\nPara revisar:\n• Punto 6: falta una fortaleza importante que ustedes tienen: la experiencia de una de las integrantes en venta de artículos de limpieza y trato con proveedores (punto 42).\n• Punto 9 (macroentorno): \"comprar al por mayor\" y \"ampliar el negocio con nuevos productos\" son acciones propias, no fuerzas del entorno. Busquen tendencias externas; por ejemplo, a modo ilustrativo, el crecimiento de las compras por WhatsApp (tecnológica) o la mayor conciencia ambiental, que favorece la venta con recarga de envases (sociocultural).\n• Punto 10: \"la competencia de otros negocios\" y \"falta de mercadería por problemas con proveedores\" son del microentorno (van en el punto 16).","date":null,"dateText":null},{"module":3,"status":"APROBADO","text":"APROBADO\n\nLo logrado: los competidores están bien identificados con nombre, dirección y enlace, y los segmentos de clientes (familias, comercios, empresas e instituciones) están bien caracterizados, con decisor y comprador.\n\nPara revisar:\n• Punto 13: el Proveedor 3 no tiene nombre (\"Proveedor de envases y productos químicos\"). Si van a elaborar o fraccionar, ese proveedor es clave: identifíquenlo.\n• Punto 14: todos los precios están en $0. Averigüen el precio de los mismos productos (por ejemplo, 5 litros de lavandina y de detergente) en cada competidor, para saber si pueden ser más económicos como plantean en su propuesta.\n• Punto 14: falta mencionar sustitutos, como los supermercados y las marcas comerciales envasadas.\n• Punto 22: la respuesta quedó incompleta; agreguen el motivo de vender también a empresas y organizaciones (compras por volumen, clientes frecuentes).","date":null,"dateText":null},{"module":4,"status":"APROBADO","text":"APROBADO\n\nLo logrado: las funciones de cada producto y la necesidad que resuelven están bien descriptas.\n\nPara revisar:\n• Punto 26: la propuesta de valor (calidad, precio, atención y envío sin cargo) es correcta pero la ofrecen también varios competidores. Piensen qué los distinguiría; por ejemplo, a modo ilustrativo: marca propia, recarga de envases con descuento o combos mensuales para comercios.\n• Punto 27: la respuesta repite la propuesta de valor. La pregunta es si hay algo innovador; si incorporan elaboración o fraccionamiento propio, ahí puede estar la innovación (fragancias propias, presentaciones a medida, envases retornables).","date":null,"dateText":null},{"module":5,"status":"APROBADO","text":"APROBADO\n\nLo logrado: la factibilidad legal y la ambiental citan normas concretas (ANMAT, Defensa del Consumidor, residuos peligrosos y residuos urbanos), y el equipo tiene roles claros y complementarios.\n\nPara revisar:\n• Puntos 33, 34 y 36: el proceso describe solo compra, almacenamiento y venta, y la fabricación está tercerizada. Si reformulan el proyecto con elaboración o fraccionamiento propio, agreguen esas etapas (preparación, dilución, envasado, etiquetado), con tiempos, cuidados de manejo (ventilación, elementos de protección) y la etapa que más limita la producción.\n• Punto 29: si elaboran o fraccionan, las normas de ANMAT para productos domisanitarios suelen exigir registro de establecimiento y de productos. Averigüen qué les corresponde.\n• Punto 37: dicen que trabajarán en un local propio, pero en el punto 5 hablan de un domicilio particular. Aclaren cuál es.","date":null,"dateText":null},{"module":6,"status":"APROBADO","text":"APROBADO\n\nLo logrado: el destino del financiamiento está muy bien ordenado por rubros (materia prima, equipamiento, capacitación, adecuación, gestión y mano de obra), y la estrategia frente a la inflación es razonable.\n\nPara revisar:\n• Punto 44: el costo de cada producto es el precio de compra del producto terminado (por ejemplo, $500 el litro de lavandina). Eso confirma que hoy es reventa. Si elaboran o fraccionan, carguen la materia prima (concentrado, agua, fragancia), el envase, la tapa y la etiqueta por separado.\n• Punto 45: los costos fijos suman $79.000 por mes, pero Salarios, Ingresos Brutos y monotributo están en $0. Incluyan la mano de obra propia (40 horas semanales entre los dos) y los impuestos que corresponden al inscribirse.\n• Punto 47: piden $1.000.000 de crédito ($500.000 para mercadería y $500.000 para equipamiento). Agreguen cantidades y precios aproximados de cada ítem y, si incorporan producción propia, prioricen el equipamiento para elaborar y envasar (bidones, dosificadores, balanza, etiquetadora).","date":null,"dateText":null}]},{"name":"Taller chapa y pinturas","cuit":"27375055975","feedback":[]},{"name":"ENNE DISEÑOS","cuit":"27404847975","feedback":[]},{"name":"Textil","cuit":"27204996798","feedback":[{"module":1,"status":"APROBADO","text":"APROBADO\n\nLo logrado: la idea es clara y tiene agregado de valor: un taller de confección y arreglos especializado en indumentaria escolar, trajes de folklore y disfraces, un nicho bien definido.\n\nPara revisar:\n• Punto 2: en el punto 1 mencionan indumentaria escolar, pero en el resto del plan ese rubro casi no aparece (los productos del Módulo 4 son disfraces, folklore, prendas a medida y arreglos). Decidan si la ropa escolar es parte del proyecto e inclúyanla de forma coherente.\n• Punto 5: agreguen la localidad junto con el barrio y la dirección.","date":null,"dateText":null},{"module":2,"status":"APROBADO","text":"APROBADO\n\nLo logrado: el FODA está completo y cada debilidad y amenaza tiene una acción asociada.\n\nPara revisar:\n• Puntos 6 a 11: las respuestas son muy generales y podrían servir para cualquier emprendimiento (\"plataforma de comercio electrónico\", \"estructura de costos optimizada\", \"fallas de conectividad\"). En cambio, en el Módulo 3 describieron muy bien su realidad: actos escolares, peñas, academias de danza, pedidos de último momento. Les sugerimos reescribir el FODA con esa misma mirada. Por ejemplo, a modo ilustrativo: fortaleza, el conocimiento de moldería para trajes folklóricos; oportunidad, el calendario de festivales y actos escolares (sociocultural); amenaza, el aumento del precio de las telas (económica).\n• Punto 10: \"alta competencia en el mercado\" es del microentorno (va en el punto 16).","date":null,"dateText":null},{"module":3,"status":"APROBADO","text":"APROBADO\n\nLo logrado: muy buen análisis del microentorno: las oportunidades y amenazas están ordenadas por fuerza y son muy concretas (academias de danza, pedidos con poca anticipación, disfraces importados sin ajuste). Los segmentos de clientes están bien caracterizados, sobre todo las academias de folklore como cliente recurrente.\n\nPara revisar:\n• Punto 13: los proveedores son genéricos (\"Textil local\", \"Mercería mayorista\"). Pongan los nombres de los comercios donde compran.\n• Punto 14: \"Fábricas textiles\" y \"Calycom\" venden telas, así que son proveedores, no competidores. Reemplácenlos por otros talleres de costura, modistas o casas de trajes folklóricos de la zona, e indiquen a qué producto corresponde cada precio (por ejemplo, un disfraz infantil o un traje de paisana).\n• Puntos 18 a 22: hay varias palabras cambiadas, probablemente por el corrector o el dictado (\"confesión\" por confección, \"calcio\" por calce, \"tallos\" por talles). Revisen la redacción antes de presentar el plan.","date":null,"dateText":null},{"module":4,"status":"APROBADO","text":"APROBADO\n\nLo logrado: los productos, sus características y las necesidades que resuelven están muy bien desarrollados, y la propuesta de valor es clara y convincente: confección a medida para la ocasión real, con prueba, ajuste y entrega en fecha.\n\nPara revisar:\n• Punto 27: la innovación está bien planteada (solución integral para grupos y eventos). Para hacerla más concreta podrían dar un ejemplo; a modo ilustrativo: un sistema de toma de medidas grupal en la academia o un catálogo de modelos base que se adaptan.\n• Punto 28: eligieron calidad media y lo argumentaron bien (equilibrio entre precio y terminación). Es coherente con su público; solo cuiden que el resto del plan (por ejemplo, la propuesta de valor) no prometa calidad superior.","date":null,"dateText":null},{"module":5,"status":"APROBADO","text":"APROBADO\n\nLo logrado: el proceso productivo está bien descripto y ordenado, empezando por la toma de medidas y la seña, e identifica qué tareas podrían tercerizar en picos de demanda. El espacio de trabajo está bien organizado por sectores.\n\nPara revisar:\n• Punto 39: dicen que el emprendimiento lo forma una persona, pero en el punto 42 figuran dos integrantes. El programa requiere dos socios: aclaren quiénes son y qué hace cada una.\n• Punto 42: cada integrante dedicará 6 horas por semana. Con trabajos a medida y picos en fechas de actos y festivales, revisen si ese tiempo alcanza; también tiene que ser coherente con los $800.000 de salarios del Módulo 6.\n• Punto 29: aunque no haya normas que obstaculicen la actividad, para vender formalmente necesitan monotributo, Ingresos Brutos y, según el caso, habilitación municipal.\n• Puntos 33 y 36: agreguen tiempos (cuánto lleva un disfraz o un traje) y cuál es la etapa que más limita (probablemente la confección). Les ayudará a saber cuántos pedidos pueden aceptar por temporada.\n• Punto 43: \"Mueblería\" debería decir \"Moldería\".","date":null,"dateText":null},{"module":6,"status":"APROBADO","text":"APROBADO\n\nLo logrado: incluyeron salarios en los costos fijos, algo que muchos emprendimientos olvidan, y la estrategia frente a la inflación es muy adecuada para el trabajo por encargo: presupuestos con vigencia corta y seña para asegurar los insumos.\n\nPara revisar:\n• Punto 44: en cada producto cargaron solo la tela principal. Con eso, un disfraz cuesta $12.500, un traje $21.350 y una prenda a medida $16.000 en tela. Sumen los avíos (hilos, cierres, botones, elásticos, forrería, puntillas) y, si corresponde, los servicios tercerizados como bordados.\n• Punto 45: los costos fijos suman $870.000 por mes, de los cuales $800.000 son salarios. Expliquen cómo calcularon ese monto frente a las 12 horas semanales que declaran. Además, faltan el monotributo y la comunicación (celular, internet).\n• Punto 47: piden $1.000.000 de crédito ($650.000 para materia prima e insumos y $350.000 para equipamiento) y aportan $200.000. Detallen qué máquina o herramienta comprarán (por ejemplo, máquina recta, overlock, plancha industrial) con su precio aproximado.","date":null,"dateText":null}]},{"name":"Sublimaciones AP","cuit":"27475921734","feedback":[]},{"name":"BRING Grabados Laser","cuit":"20300350446","feedback":[]},{"name":"Mis peques","cuit":"27375059679","feedback":[]},{"name":"Feria circular y ropa nueva.","cuit":"20418419556","feedback":[]},{"name":"Cotillón/ creaciones para cumple","cuit":"27384377101","feedback":[]},{"name":"Puntadas de amor","cuit":"27429093452","feedback":[]},{"name":"Elaboración de comida","cuit":"27347007787","feedback":[]},{"name":"Impresiones 3D","cuit":"20344216291","feedback":[]},{"name":"Destapes cloacales","cuit":"20277636965","feedback":[]},{"name":"GB CONFECCIÓN","cuit":"20235209544","feedback":[]},{"name":"Imprenta y gráfica","cuit":"20479019437","feedback":[]},{"name":"Burbuja de lujo","cuit":"20162412915","feedback":[{"module":1,"status":"APROBADO","text":"APROBADO\n\nLo logrado: el proyecto incluye elaboración propia (jabón líquido, detergente), lo que le da agregado de valor, y el rubro elegido (industria química) es coherente.\n\nPara revisar:\n• Puntos 1 y 2: las descripciones son muy breves (\"Fabricado de jabón detergente ect\"). Cuenten qué productos van a elaborar ustedes, cuáles comprarían hechos, a quién van a vender y cómo (local, envíos, venta por mayor). En el Módulo 3 lo explican muy bien; traigan esa información al inicio.\n• Recuerden que el programa no financia la compra-venta sin agregado de valor: conviene que quede claro que el corazón del proyecto es la elaboración propia y que los productos comprados son un complemento.","date":null,"dateText":null},{"module":2,"status":"APROBADO","text":"APROBADO\n\nLo logrado: las debilidades son realistas y el punto 11 incluye una acción frente a posibles cambios de normas e impuestos, algo que pocos tienen en cuenta.\n\nPara revisar:\n• Punto 6: no mencionan la fortaleza más importante: saben elaborar sus propios productos (punto 42).\n• Punto 9 (macroentorno): \"conseguir nuevos clientes\", \"ofrecer promociones\" y \"usar redes sociales\" son acciones de ustedes, no fuerzas del entorno. Podrían plantear, por ejemplo, la búsqueda de ahorro de las familias por la situación económica (que ya mencionan), el crecimiento de las compras por WhatsApp (tecnológica) o la conciencia ambiental, que favorece los envases reutilizables (sociocultural).\n• Punto 10: \"competencia de otros negocios\" es del microentorno (va en el punto 16).","date":null,"dateText":null},{"module":3,"status":"APROBADO","text":"APROBADO\n\nLo logrado: excelente trabajo en este módulo. Los competidores están muy bien investigados (seis, con dirección, diferencial, precio y redes), las oportunidades y amenazas del microentorno son concretas y las acciones del punto 17 son muy buenas: concentrados de alto rendimiento, fragancias exclusivas, envases reutilizables y combos mensuales. Los cuatro segmentos de clientes están muy bien caracterizados.\n\nPara revisar:\n• Punto 13: los tres proveedores proveen \"productos de limpieza\" terminados, y dos de ellos (Clean 911 y Omega) son también competidores de la zona. Si van a elaborar, identifiquen al proveedor de materias primas (pasta base, esencias, colorantes, envases).\n• Punto 14: aclaren a qué producto y presentación corresponden los precios (por ejemplo, 1 litro de detergente suelto).","date":null,"dateText":null},{"module":4,"status":"APROBADO","text":"APROBADO\n\nLo logrado: las funciones de cada producto y la necesidad que resuelven están bien descriptas.\n\nPara revisar:\n• Puntos 26 y 27: la propuesta de valor y la innovación (\"variedad en un mismo lugar a precios accesibles\") son más generales que lo que ya plantearon en el Módulo 3. Allí tienen ideas muy buenas que podrían ser su propuesta de valor: fragancias exclusivas de elaboración propia, concentrados de alto rendimiento, envases reutilizables con descuento, combos mensuales con entrega programada. Úsenlas aquí.\n• Punto 25: el Producto 3 dice \"Brilla piso\" pero corresponde al jabón líquido; revisen el orden.","date":null,"dateText":null},{"module":5,"status":"APROBADO","text":"APROBADO\n\nLo logrado: el cuadro del proceso incluye la preparación y el envasado propios, y el equipo tiene funciones definidas (atención y ventas, y elaboración).\n\nPara revisar:\n• Punto 29: respondieron NO, pero los productos de limpieza (domisanitarios) están regulados por ANMAT y la elaboración suele requerir registro del establecimiento y de los productos, además de la habilitación municipal. Averigüen qué les corresponde.\n• Punto 30: además de higiene y seguridad, piensen en los residuos y envases y en el almacenamiento de químicos. Si el brilla piso se prepara con gasoil, tengan especial cuidado: es inflamable y requiere ventilación y un lugar de guardado seguro.\n• Puntos 33 y 36: el proceso mezcla la reventa con la elaboración. Detallen las etapas de la elaboración (pesado, mezcla, reposo, envasado, etiquetado), con tiempos y cantidades por tanda, y cuál es la que más limita.\n• Punto 39: dicen que son 3 personas, pero en el punto 42 figuran 2. Aclaren quiénes integran el equipo.","date":null,"dateText":null},{"module":6,"status":"APROBADO","text":"APROBADO\n\nLo logrado: incluyeron el alquiler y los impuestos en los costos fijos.\n\nPara revisar:\n• Punto 44: los datos no son coherentes entre sí: el detergente y el jabón tienen la misma unidad (4 kilos) pero valores de $50 y $50.000, y el brilla piso tiene una cantidad de 6.000. Carguen cada materia prima en una línea separada (pasta base, colorante, perfume, agua, envase, etiqueta), con su precio y la cantidad que lleva una unidad de venta (por ejemplo, 1 litro o un bidón de 5 litros), como en el ejemplo del pan casero de la clase.\n• Punto 45: los costos fijos suman $496.000 por mes. Revisen los $150.000 de Ingresos Brutos, que parece alto si están en el monotributo (que figura en $0). Falta la mano de obra propia (60 horas por semana entre los dos).\n• Punto 46: amplíen la estrategia: cada cuánto revisarán precios y qué harán para bajar costos (por ejemplo, comprar materia prima por volumen).\n• Punto 47: piden $1.000.000 de crédito y aportan $50.000. Detallen qué equipamiento comprarán para elaborar (recipientes, mezcladora, balanza, envasadora) con precios aproximados, y qué parte es materia prima.","date":null,"dateText":null}]},{"name":"Uber","cuit":"20464094866","feedback":[]},{"name":"Impresiones LG","cuit":"27134816835","feedback":[]},{"name":"GabyCosturas","cuit":"27285349406","feedback":[]},{"name":"Pampafrozenfood","cuit":"27240613293","feedback":[]},{"name":"MyMgrafica","cuit":"27447531939","feedback":[]},{"name":"Rotisería La esquina","cuit":"27432222824","feedback":[]},{"name":"Química Fanny","cuit":"27163103465","feedback":[]},{"name":"TODO SECO","cuit":"20170638949","feedback":[]},{"name":"Textiles","cuit":"20341048878","feedback":[]},{"name":"El pibe del Horno","cuit":"20461812717","feedback":[]},{"name":"Venta de artículos de limpieza","cuit":"20279536992","feedback":[]},{"name":"SJ 3D Studio","cuit":"20324566997","feedback":[]},{"name":"Parquízacion podas en altura extracción de árboles de raiz","cuit":"20358845968","feedback":[]},{"name":"Sublimados","cuit":"27333469028","feedback":[]},{"name":"Servicio Motorizado","cuit":"20247817973","feedback":[{"module":1,"status":"APROBADO","text":"APROBADO\n\nLo logrado: el servicio está bien definido (mensajería, reparto y traslado de personas en moto) y es una actividad de servicios, que el programa sí acompaña.\n\nPara revisar:\n• Punto 2: en lugar de remitir al punto 1, describan brevemente cada servicio. En el Módulo 4 aparecen otros que no figuran aquí y son muy interesantes, como el servicio exclusivo para personas mayores y el reparto para emprendedores.\n• Punto 4: \"Servicio puerta a puerta\" se entiende; podrían precisarlo como \"Servicios de mensajería, cadetería y transporte\".","date":null,"dateText":null},{"module":2,"status":"APROBADO","text":"APROBADO\n\nLo logrado: muy buen FODA. Las fortalezas y debilidades son concretas y propias de la actividad (dependencia de las motos, costos de mantenimiento), y los puntos 8 y 11 tienen acciones claras para cada caso, incluido el clima, que en este rubro es clave.\n\nPara revisar:\n• Punto 9: \"acuerdos con farmacias, supermercados y restaurantes\" es una oportunidad del microentorno (clientes); va en el punto 15, donde ya la incluyeron. Podrían reemplazarla por otra fuerza externa; por ejemplo, el envejecimiento de la población, que aumenta la demanda de mandados para personas mayores (demográfica), y que conecta con uno de sus servicios.\n• Punto 10: \"competencia en el mercado\" es del microentorno (va en el punto 16).","date":null,"dateText":null},{"module":3,"status":"APROBADO","text":"APROBADO\n\nLo logrado: identificaron bien a los competidores, incluidas las grandes aplicaciones, con precios de referencia, y los segmentos de clientes están muy bien definidos (particulares, comercios, emprendedores y empresas).\n\nPara revisar:\n• Punto 13: el tercer proveedor figura solo como \"Librería\". Pongan el nombre y sumen proveedores clave que faltan: la estación de servicio (combustible) y la aseguradora.\n• Punto 14: sumen competidores locales además de las aplicaciones (cadeterías o mensajerías de Villa Mercedes, remises y taxis para el traslado de personas). Indiquen también a qué corresponde cada precio (¿un envío dentro de la ciudad? ¿por kilómetro?).\n• Punto 15: en \"Proveedores\" pusieron acuerdos con comercios, que en realidad son clientes. Piensen una oportunidad referida a proveedores (por ejemplo, talleres con descuentos por mantenimiento periódico).\n• Punto 17: la cuarta acción quedó con una \"x\"; complétenla (corresponde a los hábitos de los clientes).","date":null,"dateText":null},{"module":4,"status":"APROBADO","text":"APROBADO\n\nLo logrado: los servicios están bien descriptos, la propuesta de valor es completa y el servicio exclusivo para personas mayores es una idea muy valiosa y diferente.\n\nPara revisar:\n• Punto 25: falta la necesidad que resuelven los servicios 4, 5 y 6 (retiro en puntos de distribución, personas mayores, reparto para emprendedores).\n• Punto 27: la innovación (un solo contacto para varios servicios) está bien. Podrían reforzarla con el servicio para personas mayores: por ejemplo, a modo ilustrativo, un abono mensual de mandados (farmacia, cobro de jubilación, compras) con un repartidor de confianza.\n• Punto 28: expliquen cómo asegurarán la calidad: tiempos de entrega, cuidado de los paquetes, seguridad del pasajero.","date":null,"dateText":null},{"module":5,"status":"APROBADO","text":"APROBADO\n\nLo logrado: el cuadro del proceso está muy bien armado, incluye el mantenimiento preventivo de la moto y la atención posterior al servicio, y cuentan con experiencia en la actividad.\n\nPara revisar (importante):\n• Punto 29: respondieron NO, pero esta actividad sí está regulada. El traslado de pasajeros en moto (mototaxi) en muchas ciudades está prohibido o necesita una habilitación especial, y requiere seguros específicos. Además necesitan licencia de conducir habilitante, seguro del vehículo y, para mensajería, la habilitación municipal. Averigüen qué permite la Municipalidad de Villa Mercedes antes de incluir el traslado de personas.\n• Punto 30: piensen en la gestión de aceites y repuestos usados del mantenimiento.\n• Puntos 33 y 36: agreguen tiempos y capacidad: cuántos envíos puede hacer una moto por hora o por día. Con una sola moto y tres integrantes, la moto será el cuello de botella.\n• Puntos 39 y 42: el equipo tiene tres personas; el programa se basa en dos socios, consulten con su mentor cómo debe figurar el tercer integrante. En el punto 42, sumen la experiencia en reparto que mencionan en el punto 41.","date":null,"dateText":null},{"module":6,"status":"APROBADO","text":"APROBADO\n\nLo logrado: la estrategia frente a la inflación tiene un criterio claro: ajustar las tarifas con cada aumento de combustible, que es su costo principal.\n\nPara revisar:\n• Punto 44: lo que cargaron (moto, cajas, computadora, impresora) son inversiones, que van en el punto 47. Los costos variables son los que aumentan con cada servicio: combustible por kilómetro o por viaje, desgaste de neumáticos, aceite y comisiones de cobro digital. Calculen cuánto cuesta un envío típico dentro de la ciudad.\n• Punto 45: figura un alquiler de $350.000, pero en el punto 37 dicen que trabajarán desde su domicilio; aclaren. Falta el seguro de la moto, el monotributo y la mano de obra propia: tres personas a 48 horas por semana es mucho trabajo que tiene que estar en la tarifa.\n• Punto 47: piden $2.200.000 de crédito y aportan $280.000, pero los ítems del punto 44 suman más (moto $1.500.000, PC $495.000, impresora $500.000 y cajas $240.000). Revisen las cuentas y prioricen lo indispensable para empezar (moto, caja, equipo de lluvia, casco).","date":null,"dateText":null}]},{"name":"Artículos de limpieza lohan","cuit":"20399924376","feedback":[]},{"name":"ITACHA 3D","cuit":"27387524342","feedback":[{"module":1,"status":"APROBADO","text":"APROBADO\n\nLo logrado: la idea tiene un claro agregado de valor (fabricación por impresión 3D) y un enfoque original: productos que resuelven necesidades de otros emprendedores, con ejemplos concretos como moldes para velas o cartelería personalizada. La localización y la modalidad (producción física y venta virtual) están bien explicadas.\n\nPara revisar:\n• Punto 1: la descripción es muy general (\"producir productos para emprendedores y público en general\"). Mencionen desde el inicio que se trata de diseño e impresión 3D a medida.","date":null,"dateText":null},{"module":2,"status":"APROBADO","text":"APROBADO\n\nLo logrado: muy buen FODA, específico para la impresión 3D: tiempos de máquina, calibración, dependencia de filamentos importados y cortes de luz en impresiones largas, con una solución concreta (UPS o estabilizador).\n\nPara revisar:\n• Punto 8: la primera acción repite la debilidad (\"Marca en etapa inicial...\") en lugar de responder a los tiempos de producción largos. Propongan una acción para esa debilidad; por ejemplo, a modo ilustrativo, planificar impresiones nocturnas o trabajar con plazos de entrega acordados.\n• Punto 10: \"competencia emergente\" es del microentorno (va en el punto 16, donde ya está bien desarrollada).","date":null,"dateText":null},{"module":3,"status":"APROBADO","text":"APROBADO\n\nLo logrado: excelente análisis del microentorno. Las oportunidades y amenazas son muy concretas (competidores con el mismo catálogo y equipo, guerra de precios, copias en Marketplace) y las acciones del punto 17 son muy buenas: no competir por precio, mostrar el proceso en redes y apostar a piezas a medida que no se pueden copiar. Los segmentos (carpinterías, gamers, regalería y comercios) están muy bien caracterizados.\n\nPara revisar:\n• Punto 14: en \"Factor que los diferencia\" escribieron en qué se diferencian ustedes, en lugar de qué distingue a cada competidor. Indiquen qué hace bien cada uno y a qué producto corresponde el precio (por ejemplo, un llavero personalizado o un soporte).\n• Punto 13: \"Edesal y Claro\" son servicios, no proveedores de insumos para la producción; pueden dejarlos, pero sumen alternativas para el filamento (ustedes mismos señalan la dependencia de proveedores en el FODA).","date":null,"dateText":null},{"module":4,"status":"APROBADO","text":"APROBADO\n\nLo logrado: los productos están muy bien pensados y la propuesta de valor es clara y convincente. La cartelería de mostrador con QR y las piezas a medida para carpinterías son ideas innovadoras con un cliente bien definido.\n\nPara revisar:\n• Puntos 24 y 25: los productos 4 y 5 quedaron con \";;;;;;\". Completen la descripción y la necesidad que resuelve cada uno (los carteles luminosos 3D son de los más interesantes).\n• Punto 23: en el punto 24 los carteles QR aparecen como producto 3, pero en el 23 el producto 3 son las piezas para carpintería; ordénenlos igual en ambos puntos.","date":null,"dateText":null},{"module":5,"status":"NO APROBADO","text":"NO APROBADO\n\nPara revisar (importante): todo el Módulo 5 está completo con signos de puntuación (\".,.,.,\"), así que no se puede evaluar. Es una parte central del plan; les sugerimos completarla con la misma calidad que los módulos anteriores:\n• Punto 29: marcaron SI pero no dicen cuál. Para impresión 3D es importante, por ejemplo, el respeto de marcas registradas y de licencias de los modelos que se descargan (como vimos en el ejemplo de la sublimación de marcas), además de la inscripción impositiva.\n• Puntos 33 a 36: describan el proceso real: diseño o modelado, laminado, impresión, retiro de soportes, terminación, control y embalaje, con tiempos por pieza. La impresión será casi seguro el cuello de botella.\n• Punto 35: listen las impresoras, computadora y herramientas que usan o van a usar.\n• Puntos 37 a 43: completen el espacio de trabajo, quiénes integran el equipo, su experiencia, sus horas de dedicación, la motivación y los roles clave.","date":null,"dateText":null},{"module":6,"status":"NO APROBADO","text":"NO APROBADO\n\nPara revisar (importante): el Módulo 6 está completo con datos de prueba (\"$22\", \".,.,.\"), así que no se puede evaluar:\n• Punto 44: elijan tres productos (por ejemplo, un cartel QR, un soporte de auriculares y una escuadra de carpintería) y carguen los gramos de filamento por pieza y el precio del kilo, más otros insumos (LED, imanes, packaging). Sumen el costo de la energía por hora de impresión y la mano de obra propia.\n• Punto 45: carguen los costos mensuales reales: luz (las impresoras funcionan muchas horas), internet, publicidad en redes, monotributo.\n• Punto 46: expliquen cómo van a actualizar precios, teniendo en cuenta que el filamento depende del tipo de cambio.\n• Punto 47: hay $2.000.000 de crédito en un renglón y $22 en los demás. Detallen qué comprarán (impresora, filamentos, repuestos, UPS) con precio aproximado.","date":null,"dateText":null}]},{"name":"Supremas de pollo","cuit":"20303130579","feedback":[{"module":1,"status":"APROBADO","text":"APROBADO\n\nLo logrado: el emprendimiento es de elaboración propia (milanesas, hamburguesas y albóndigas de pollo), con agregado de valor, y la localización está indicada.\n\nPara revisar:\n• Punto 1: la descripción es muy breve. Amplíenla: qué productos elaboran, para quién, cómo venden (local, WhatsApp) y qué los diferencia.\n• En el Módulo 5 el proyecto aparece como una pollería que también vende pollo entero, y el local figura en la ciudad de San Luis, mientras que aquí dice barrio La Ribera de Villa Mercedes. Revisen que la descripción y la ubicación sean las mismas en todo el plan. Recuerden que el pollo entero sin elaborar es reventa; lo que el programa acompaña es la elaboración.\n• Punto 3: el nombre figura como \"Las verdaderas milanesas!!\" y en el sistema como \"Supremas de pollo\"; unifiquen.","date":null,"dateText":null},{"module":2,"status":"APROBADO","text":"APROBADO\n\nLo logrado: el FODA está completo, las oportunidades del macroentorno están bien elegidas (redes sociales, programas de gobierno, valoración de lo artesanal, pagos digitales) y cada amenaza tiene una acción en el punto 11.\n\nPara revisar:\n• Punto 6: las fortalezas son generales. En el punto 42 cuentan que tienen experiencia en trozado, elaboración y venta de pollo: esa es su fortaleza más concreta y conviene mencionarla.\n• Punto 10: \"la aparición de nuevos competidores\" es del microentorno (va en el punto 16). Podrían sumar una fuerza natural o política, por ejemplo los controles sanitarios sobre productos cárnicos o el riesgo de cortes de luz para la cadena de frío.","date":null,"dateText":null},{"module":3,"status":"APROBADO","text":"APROBADO\n\nLo logrado: identificaron proveedores con nombre para cada insumo y competidores del mismo barrio con ubicación y precios.\n\nPara revisar:\n• Puntos 15 y 16: hay respuestas repetidas (\"Posibilidad de ofrecer buenos precios\" dos veces y \"Aumento de los costos de producción\" dos veces). Piensen una oportunidad y una amenaza distintas para cada fuerza del microentorno: proveedores, competidores, sustitutos, clientes y barreras de ingreso. Por ejemplo, un sustituto son las milanesas congeladas de marca en supermercados.\n• Punto 14: aclaren a qué corresponde el precio (¿kilo de milanesas?). En \"Factor que los diferencia\" casi todos dicen \"Precios y calidad\"; piensen qué distingue realmente a cada uno.\n• Punto 21: en \"Decisor\" pusieron el producto. Ahí va la persona que decide la compra; por ejemplo, el adulto que organiza las comidas de la familia.","date":null,"dateText":null},{"module":4,"status":"APROBADO","text":"APROBADO\n\nLo logrado: la propuesta de valor es clara (milanesas de pollo frescas, caseras y a buen precio).\n\nPara revisar:\n• Punto 23: los \"productos\" que cargaron (pollo, pan rallado, huevos, sal, verduras) son los ingredientes, no lo que venden. Los productos son las milanesas, las hamburguesas, las albóndigas, las supremas y, si las hacen, otras variedades (rellenas, de verdura, condimentadas). Corrijan los puntos 23, 24 y 25 con esos productos; en el 24 y 25 los productos 4 y 5 quedaron vacíos.\n• Punto 27: \"elaboradas artesanalmente\" está bien; para que sea innovador, piensen en algo propio: por ejemplo, a modo ilustrativo, milanesas rellenas, rebozados con semillas o packs congelados listos para el freezer.","date":null,"dateText":null},{"module":5,"status":"APROBADO","text":"APROBADO\n\nLo logrado: la factibilidad legal identifica bien los requisitos (habilitación, AFIP, Rentas, libreta sanitaria, bromatología y cadena de frío), el proceso cuida la cadena de frío y la limpieza, y el equipo tiene roles claros y complementarios.\n\nPara revisar:\n• Punto 32: la respuesta habla de instalaciones, desagües y destapes, que no corresponden a este proyecto. Revísenla y cuenten sus conocimientos en elaboración y manipulación de alimentos.\n• Puntos 33 y 36: el proceso describe sobre todo el trozado y la venta de pollo. Agreguen las etapas de elaboración de milanesas y hamburguesas (fileteado, empanado, moldeado, congelado, envasado), con tiempos y cantidades por día, y cuál es la etapa que más limita.\n• Punto 30: piensen en el manejo de los residuos del trozado (huesos, grasa), que en este rubro es importante.\n• Punto 37: el local figura en la ciudad de San Luis; confirmen la ubicación.","date":null,"dateText":null},{"module":6,"status":"APROBADO","text":"APROBADO\n\nLo logrado: los costos fijos son muy completos (incluyen impuestos, contador y comunicación), la estrategia frente a la inflación es muy concreta (revisión semanal, comparar listas, comprar stock cuando baja el precio) y el destino del crédito está bien detallado y coincide con los montos.\n\nPara revisar:\n• Punto 44: el pollo entero comprado y revendido no tiene agregado de valor; conviene que los tres productos sean elaborados (milanesas, hamburguesas, supremas). En las milanesas, separen cada ingrediente (pechuga, pan rallado, huevo, condimentos) con su cantidad por kilo, y tengan en cuenta el rendimiento: con 1 kg de pechuga se obtiene más de 1 kg de milanesas por el empanado.\n• Punto 45: los costos fijos suman $355.000 por mes, pero Salarios está en $0. Incluyan la mano de obra propia (60 horas por semana entre los dos).\n• Punto 47: piden $1.500.000 de crédito y aportan $350.000. Agreguen el precio aproximado de cada equipo (freezer, balanza, mesada). Si van a elaborar hamburguesas y albóndigas, evalúen incluir la máquina de moler o una hamburguesera.","date":null,"dateText":null}]}]}</script>
+  <script>
+  (() => {
+    'use strict';
+
+    // Esta copia se toma antes de que la página cambie de estado. Se usa para exportar
+    // un HTML nuevo con los datos actualizados, sin servicios ni dependencias externas.
+    const ORIGINAL_HTML = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+    const STORAGE_KEY = 'mipre.devoluciones.dataset.v1';
+    const DATA_START = '<script id="datos-iniciales" type="application/json">';
+    const ICONS = {
+      check: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg>',
+      alert: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v6"/><path d="M12 17h.01"/></svg>',
+      good: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg>',
+      review: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>',
+      download: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7.5 11 4.5 4.5 4.5-4.5"/><path d="M4.5 20h15"/></svg>',
+      calendar: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>',
+      file: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v6"/><path d="M12 17h.01"/><circle cx="12" cy="12" r="9"/></svg>'
+    };
+    const $ = (id) => document.getElementById(id);
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const els = {
+      searchView: $('view-search'), resultsView: $('view-results'), emptyView: $('view-empty'),
+      form: $('cuit-form'), input: $('cuit-input'), control: $('cuit-control'), error: $('cuit-error'),
+      projectTitle: $('project-title'), projectCuit: $('project-cuit'), feedbackCount: $('feedback-count'),
+      datesNotice: $('dates-notice'), datesNoticeText: $('dates-notice-text'), list: $('feedback-list'),
+      resultsActions: $('results-actions'), downloadAll: $('download-all'), downloadAllLabel: $('download-all-label'),
+      emptyTitle: $('empty-title'), emptyCuit: $('empty-cuit'), landingStamp: $('landing-stamp'),
+      dialog: $('data-dialog'), openData: $('open-data'), closeData: $('close-data'), counts: $('data-counts'),
+      source: $('data-source'), warning: $('data-warning'), dropzone: $('dropzone'), pickExcel: $('pick-excel'),
+      excelInput: $('excel-input'), importStatus: $('import-status'), exportPage: $('export-page')
+    };
+
+    let dataset = null;
+    let activeCuit = null;
+    let busy = false;
+
+    // ---------------------------------------------------------------------
+    // Utilidades generales
+    // ---------------------------------------------------------------------
+    function normalizeText(value) {
+      return String(value ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+    }
+    function icon(name) {
+      const span = document.createElement('span');
+      span.className = 'icon';
+      span.setAttribute('aria-hidden', 'true');
+      span.innerHTML = ICONS[name] || '';
+      return span;
+    }
+    function formatCuit(digits) {
+      if (digits.length <= 2) return digits;
+      if (digits.length <= 10) return digits.slice(0, 2) + '-' + digits.slice(2);
+      return digits.slice(0, 2) + '-' + digits.slice(2, 10) + '-' + digits.slice(10);
+    }
+    function countWithFeedback(data) {
+      return data.projects.filter((p) => Array.isArray(p.feedback) && p.feedback.length > 0).length;
+    }
+    function countFeedback(data) {
+      return data.projects.reduce((total, p) => total + (Array.isArray(p.feedback) ? p.feedback.length : 0), 0);
+    }
+    function isValidDataset(value) {
+      return Boolean(value && value.schema === 1 && Array.isArray(value.projects) && typeof value.savedAt === 'string');
+    }
+    function formatSavedAt(iso) {
+      const date = new Date(iso);
+      if (Number.isNaN(date.getTime())) return 'fecha no disponible';
+      return new Intl.DateTimeFormat('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(date);
+    }
+    function statusCategory(status) {
+      const value = normalizeText(status);
+      if (value === 'aprobado') return 'ok';
+      if (value === 'no aprobado') return 'review';
+      if (value.startsWith('aprobado')) return 'ok';
+      if (value.startsWith('no aprobado')) return 'review';
+      return 'neutral';
+    }
+    function statusLabel(status) {
+      const value = String(status || 'Devolución').trim().toLowerCase();
+      return value.charAt(0).toUpperCase() + value.slice(1);
+    }
+    function setVisible(view) {
+      els.searchView.hidden = view !== 'search';
+      els.resultsView.hidden = view !== 'results';
+      els.emptyView.hidden = view !== 'empty';
+    }
+    function scrollTop() {
+      window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+    }
+
+    // ---------------------------------------------------------------------
+    // Lectura nativa de libros .xlsx (ZIP + XML, sin bibliotecas externas)
+    // ---------------------------------------------------------------------
+    class XlsxError extends Error {}
+
+    function readU16(view, offset) { return view.getUint16(offset, true); }
+    function readU32(view, offset) { return view.getUint32(offset, true); }
+
+    function openZip(bytes) {
+      const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+      let eocd = -1;
+      for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 65557); i--) {
+        if (readU32(view, i) === 0x06054b50) { eocd = i; break; }
+      }
+      if (eocd < 0) throw new XlsxError('El archivo no parece ser un Excel .xlsx válido.');
+      const total = readU16(view, eocd + 10);
+      const directorySize = readU32(view, eocd + 12);
+      const directoryOffset = readU32(view, eocd + 16);
+      if (total === 65535 || directorySize === 0xffffffff || directoryOffset === 0xffffffff) {
+        throw new XlsxError('Este Excel usa un formato ZIP extendido que no se puede leer acá. Guardalo nuevamente como .xlsx e intentá otra vez.');
+      }
+      const entries = new Map();
+      const decoder = new TextDecoder('utf-8');
+      let p = directoryOffset;
+      for (let n = 0; n < total; n++) {
+        if (p + 46 > bytes.length || readU32(view, p) !== 0x02014b50) throw new XlsxError('El Excel está dañado o incompleto.');
+        const flags = readU16(view, p + 8);
+        const method = readU16(view, p + 10);
+        const compressedSize = readU32(view, p + 20);
+        const uncompressedSize = readU32(view, p + 24);
+        const nameLength = readU16(view, p + 28);
+        const extraLength = readU16(view, p + 30);
+        const commentLength = readU16(view, p + 32);
+        const localOffset = readU32(view, p + 42);
+        const name = decoder.decode(bytes.subarray(p + 46, p + 46 + nameLength)).replace(/\\/g, '/').replace(/^\/+/, '');
+        entries.set(name, { flags, method, compressedSize, uncompressedSize, localOffset });
+        p += 46 + nameLength + extraLength + commentLength;
+      }
+
+      async function get(name) {
+        const entry = entries.get(String(name).replace(/^\/+/, ''));
+        if (!entry) return null;
+        if (entry.flags & 1) throw new XlsxError('El Excel está protegido con contraseña. Quitale la protección y volvé a intentarlo.');
+        const off = entry.localOffset;
+        if (off + 30 > bytes.length || readU32(view, off) !== 0x04034b50) throw new XlsxError('El Excel está dañado o incompleto.');
+        const start = off + 30 + readU16(view, off + 26) + readU16(view, off + 28);
+        const packed = bytes.subarray(start, start + entry.compressedSize);
+        if (packed.length !== entry.compressedSize) throw new XlsxError('El Excel está incompleto.');
+        if (entry.method === 0) return packed.slice();
+        if (entry.method !== 8) throw new XlsxError('El Excel usa una compresión no compatible. Guardalo nuevamente como .xlsx.');
+        if (typeof DecompressionStream === 'undefined') {
+          throw new XlsxError('Este navegador no puede leer Excel directamente. Usá una versión actual de Chrome, Edge, Firefox o Safari.');
+        }
+        try {
+          const stream = new Blob([packed]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+          const buffer = await new Response(stream).arrayBuffer();
+          if (buffer.byteLength > 90 * 1024 * 1024) throw new XlsxError('El contenido del Excel es demasiado grande para procesarlo acá.');
+          return new Uint8Array(buffer);
+        } catch (error) {
+          if (error instanceof XlsxError) throw error;
+          throw new XlsxError('No pudimos descomprimir el Excel. Verificá que el archivo esté dañado o guardalo nuevamente como .xlsx.');
+        }
+      }
+      return { entries, get };
+    }
+
+    function decodeXml(bytes) {
+      if (!bytes) throw new XlsxError('Falta una parte necesaria del Excel.');
+      if (bytes[0] === 0xff && bytes[1] === 0xfe) return new TextDecoder('utf-16le').decode(bytes.subarray(2));
+      if (bytes[0] === 0xfe && bytes[1] === 0xff) return new TextDecoder('utf-16be').decode(bytes.subarray(2));
+      if (bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf) return new TextDecoder('utf-8').decode(bytes.subarray(3));
+      return new TextDecoder('utf-8').decode(bytes);
+    }
+    function parseXml(bytes) {
+      const doc = new DOMParser().parseFromString(decodeXml(bytes), 'application/xml');
+      if (!doc.documentElement || doc.getElementsByTagName('parsererror').length > 0) throw new XlsxError('El Excel contiene una hoja que no pudimos leer.');
+      return doc;
+    }
+    function allByLocal(node, localName) {
+      return Array.from(node.getElementsByTagNameNS('*', localName));
+    }
+    function childByName(node, localName) {
+      for (const child of node.children) if (child.localName === localName) return child;
+      return null;
+    }
+    function attr(node, localName) {
+      if (!node) return null;
+      for (const a of node.attributes) if (a.localName === localName) return a.value;
+      return null;
+    }
+    function richText(node) {
+      if (!node) return '';
+      let out = '';
+      const walk = (current) => {
+        for (const child of current.children) {
+          if (child.localName === 'rPh' || child.localName === 'phoneticPr') continue;
+          if (child.localName === 't') out += child.textContent || '';
+          else walk(child);
+        }
+      };
+      walk(node);
+      return out;
+    }
+    function decodeOoxml(text) {
+      return String(text ?? '').replace(/_x([0-9a-fA-F]{4})_/g, (_, hex) => String.fromCharCode(parseInt(hex, 16)));
+    }
+    function resolveZipPath(baseDir, target) {
+      let t = String(target || '').replace(/\\/g, '/');
+      try { t = decodeURIComponent(t); } catch (_) { /* El destino ya viene legible. */ }
+      const joined = t.startsWith('/') ? t.slice(1) : baseDir + '/' + t;
+      const parts = [];
+      for (const part of joined.split('/')) {
+        if (!part || part === '.') continue;
+        if (part === '..') parts.pop(); else parts.push(part);
+      }
+      return parts.join('/');
+    }
+
+    function builtInDateFormat(numFmtId) {
+      return (numFmtId >= 14 && numFmtId <= 22) || (numFmtId >= 27 && numFmtId <= 36) ||
+        (numFmtId >= 45 && numFmtId <= 47) || (numFmtId >= 50 && numFmtId <= 58);
+    }
+    function isDateFormatCode(code) {
+      const stripped = String(code || '')
+        .replace(/"[^"]*"/g, '').replace(/\\./g, '').replace(/_.|\*./g, '').replace(/\[[^\]]*\]/g, '');
+      return /[ymdhs]/i.test(stripped);
+    }
+    function readDateStyles(stylesDoc) {
+      const result = [];
+      if (!stylesDoc) return result;
+      const custom = new Map();
+      for (const numFmt of allByLocal(stylesDoc, 'numFmt')) {
+        const id = Number(attr(numFmt, 'numFmtId'));
+        custom.set(id, isDateFormatCode(attr(numFmt, 'formatCode')));
+      }
+      const cellXfs = allByLocal(stylesDoc, 'cellXfs')[0];
+      if (!cellXfs) return result;
+      for (const xf of Array.from(cellXfs.children)) {
+        if (xf.localName !== 'xf') continue;
+        const id = Number(attr(xf, 'numFmtId') || 0);
+        result.push(builtInDateFormat(id) || custom.get(id) === true);
+      }
+      return result;
+    }
+    function columnIndex(reference) {
+      const match = /^([A-Za-z]+)/.exec(reference || '');
+      if (!match) return -1;
+      let value = 0;
+      for (const ch of match[1].toUpperCase()) value = value * 26 + ch.charCodeAt(0) - 64;
+      return value - 1;
+    }
+    function cellValue(cell, context) {
+      const type = attr(cell, 't') || 'n';
+      const style = Number(attr(cell, 's') || 0);
+      const raw = childByName(cell, 'v') ? (childByName(cell, 'v').textContent || '') : '';
+      if (type === 'inlineStr') return { kind: 'text', text: richText(childByName(cell, 'is')) };
+      if (type === 's') return { kind: 'text', text: context.shared[Number(raw)] ?? '' };
+      if (type === 'str') return { kind: 'text', text: raw };
+      if (type === 'b') return { kind: 'text', text: raw === '1' ? 'VERDADERO' : 'FALSO' };
+      if (type === 'e') return { kind: 'empty', text: '' };
+      if (type === 'd') return { kind: 'date', iso: raw.slice(0, 10), raw };
+      if (raw === '') return { kind: 'empty', text: '' };
+      const number = Number(raw);
+      if (context.dateStyles[style] && Number.isFinite(number)) return { kind: 'date', serial: number, raw };
+      return { kind: 'number', number, raw };
+    }
+    function cellText(cell) {
+      if (!cell) return '';
+      if (cell.kind === 'text') return decodeOoxml(cell.text || '');
+      if (cell.kind === 'number') return cell.raw ?? String(cell.number);
+      if (cell.kind === 'date') return cell.iso ?? cell.raw ?? '';
+      return '';
+    }
+    function readSheet(sheetDoc, context) {
+      const rows = [];
+      for (const rowNode of allByLocal(sheetDoc, 'row')) {
+        const rowNumber = Number(attr(rowNode, 'r') || rows.length + 1);
+        const row = [];
+        for (const c of Array.from(rowNode.children)) {
+          if (c.localName !== 'c') continue;
+          const col = columnIndex(attr(c, 'r'));
+          if (col >= 0) row[col] = cellValue(c, context);
+        }
+        rows[rowNumber - 1] = row;
+      }
+      return rows;
+    }
+
+    function makeIso(year, month, day) {
+      if (!Number.isInteger(year) || !Number.isInteger(month) || !Number.isInteger(day)) return null;
+      if (year < 1900 || year > 2100 || month < 1 || month > 12 || day < 1 || day > 31) return null;
+      const date = new Date(Date.UTC(year, month - 1, day));
+      if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return null;
+      return date.toISOString().slice(0, 10);
+    }
+    function isoFromSerial(serial, date1904) {
+      const whole = Math.floor(serial);
+      if (!Number.isFinite(serial) || whole < 1 || whole > 73415) return null;
+      if (!date1904 && whole === 60) return null; // 29/02/1900 no existe: es el error histórico de Excel.
+      let epoch;
+      if (date1904) epoch = Date.UTC(1904, 0, 1);
+      else epoch = whole < 60 ? Date.UTC(1899, 11, 31) : Date.UTC(1899, 11, 30);
+      const iso = new Date(epoch + whole * 86400000).toISOString().slice(0, 10);
+      return iso >= '1900-01-01' && iso <= '2100-12-31' ? iso : null;
+    }
+    function isoFromText(value) {
+      const text = String(value || '').trim();
+      if (!text) return null;
+      let m = /^(\d{4})[\/.\-](\d{1,2})[\/.\-](\d{1,2})(?:[T\s].*)?$/.exec(text);
+      if (m) return makeIso(Number(m[1]), Number(m[2]), Number(m[3]));
+      m = /^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})$/.exec(text);
+      if (!m) return null;
+      let year = Number(m[3]);
+      if (m[3].length === 2) year += year >= 70 ? 1900 : 2000;
+      return makeIso(year, Number(m[2]), Number(m[1]));
+    }
+    function dateLabel(iso) {
+      return new Intl.DateTimeFormat('es-AR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
+        .format(new Date(iso + 'T00:00:00.000Z'));
+    }
+    function readDate(cell, date1904) {
+      if (!cell || cell.kind === 'empty') return { date: null, dateText: null };
+      let iso = null;
+      if (cell.kind === 'date' && Number.isFinite(cell.serial)) iso = isoFromSerial(cell.serial, date1904);
+      else if (cell.kind === 'date' && cell.iso) iso = makeIso(Number(cell.iso.slice(0, 4)), Number(cell.iso.slice(5, 7)), Number(cell.iso.slice(8, 10)));
+      else if (cell.kind === 'number' && Number.isFinite(cell.number) && cell.number >= 20000 && cell.number <= 80000) iso = isoFromSerial(cell.number, date1904);
+      const raw = cell.kind === 'text' ? String(cell.text || '').trim() : cell.kind === 'number' ? cell.raw.trim() : '';
+      if (!iso && raw) iso = isoFromText(raw);
+      if (iso) return { date: iso, dateText: dateLabel(iso) };
+      return { date: null, dateText: raw || null };
+    }
+    function detectStatus(text) {
+      const first = text.split('\n').find((line) => line.trim()) || '';
+      const clean = first.trim().replace(/[.:;]+$/, '');
+      const normalized = normalizeText(clean);
+      if (normalized === 'aprobado') return 'APROBADO';
+      if (normalized === 'no aprobado') return 'NO APROBADO';
+      return clean.slice(0, 60) || 'DEVOLUCIÓN';
+    }
+
+    function findHeader(rows) {
+      for (let r = 0; r < Math.min(rows.length, 60); r++) {
+        const row = rows[r];
+        if (!row) continue;
+        let cuitCol = -1;
+        let nameCol = -1;
+        const modules = new Map();
+        const explicitDates = new Map();
+        const pendingDates = [];
+        for (let c = 0; c < row.length; c++) {
+          const header = normalizeText(cellText(row[c]));
+          if (!header) continue;
+          if (cuitCol < 0 && /^(cuit|cuil|cuit\s*\/\s*cuil)$/.test(header)) cuitCol = c;
+          if (nameCol < 0 && /^(emprendimiento|proyecto|nombre(?: del?)? (?:emprendimiento|proyecto))$/.test(header)) nameCol = c;
+          if (/^fecha\b/.test(header)) {
+            const named = header.match(/(?:devolucion\s+)?(?:modulo|m)\s*([1-6])\b/);
+            if (named) explicitDates.set(Number(named[1]), c); else pendingDates.push(c);
+            continue;
+          }
+          const match = header.match(/^(?:devolucion|devoluciones|correccion|correcciones)\s*(?:(?:del?\s+)?modulo\s*|m\s*)?([1-6])\b/);
+          if (match && !modules.has(Number(match[1]))) {
+            const number = Number(match[1]);
+            const dateCol = explicitDates.has(number) ? explicitDates.get(number) : (pendingDates.length ? pendingDates.shift() : null);
+            modules.set(number, { col: c, dateCol });
+          }
+        }
+        if (cuitCol >= 0 && modules.size > 0) return { row: r, cuitCol, nameCol, modules };
+      }
+      return null;
+    }
+
+    async function readWorkbook(file) {
+      if (!file) throw new XlsxError('No se eligió ningún archivo.');
+      if (/\.xls$/i.test(file.name)) throw new XlsxError('El formato .xls no es compatible. Guardá el archivo como Libro de Excel (.xlsx) y volvé a intentarlo.');
+      if (!/\.xlsx$/i.test(file.name)) throw new XlsxError('Elegí un archivo de Excel con extensión .xlsx.');
+      if (file.size > 45 * 1024 * 1024) throw new XlsxError('El archivo supera los 45 MB. Reducilo o guardalo nuevamente como .xlsx antes de cargarlo.');
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      if (bytes.length < 22 || bytes[0] !== 0x50 || bytes[1] !== 0x4b) throw new XlsxError('El archivo no parece ser un Excel .xlsx válido.');
+      try {
+        const zip = openZip(bytes);
+        const workbookDoc = parseXml(await zip.get('xl/workbook.xml'));
+        const relsDoc = parseXml(await zip.get('xl/_rels/workbook.xml.rels'));
+        const rels = new Map();
+        for (const rel of allByLocal(relsDoc, 'Relationship')) rels.set(attr(rel, 'Id'), { target: attr(rel, 'Target'), type: attr(rel, 'Type') || '' });
+        const sharedDoc = await zip.get('xl/sharedStrings.xml');
+        const shared = sharedDoc ? allByLocal(parseXml(sharedDoc), 'si').map(richText) : [];
+        const stylesDoc = await zip.get('xl/styles.xml');
+        const context = { shared, dateStyles: readDateStyles(stylesDoc ? parseXml(stylesDoc) : null) };
+        const workbookPr = allByLocal(workbookDoc, 'workbookPr')[0];
+        const date1904 = attr(workbookPr, 'date1904') === '1' || attr(workbookPr, 'date1904') === 'true';
+
+        const candidates = [];
+        for (const sheet of allByLocal(workbookDoc, 'sheet')) {
+          if (attr(sheet, 'state') === 'hidden' || attr(sheet, 'state') === 'veryHidden') continue;
+          const rel = rels.get(attr(sheet, 'id'));
+          if (!rel || !/\/worksheet$/i.test(rel.type)) continue;
+          candidates.push({ name: attr(sheet, 'name') || 'Hoja', path: resolveZipPath('xl', rel.target) });
+        }
+        let rows = null;
+        let header = null;
+        for (const sheet of candidates) {
+          const sheetBytes = await zip.get(sheet.path);
+          if (!sheetBytes) continue;
+          const parsedRows = readSheet(parseXml(sheetBytes), context);
+          const found = findHeader(parsedRows);
+          if (found) { rows = parsedRows; header = found; break; }
+        }
+        if (!header) {
+          throw new XlsxError('No encontramos las columnas necesarias. Mantené los encabezados «CUIT/CUIL» y «Devolución M1» a «Devolución M6» en una hoja visible.');
+        }
+        const missingModules = [];
+        for (let m = 1; m <= 6; m++) if (!header.modules.has(m)) missingModules.push('M' + m);
+        if (missingModules.length) throw new XlsxError('Faltan columnas de devolución: ' + missingModules.join(', ') + '. Se necesitan «Devolución M1» a «Devolución M6».');
+
+        const projects = [];
+        const warnings = [];
+        const seen = new Map();
+        let missingDateColumns = 0;
+        for (let m = 1; m <= 6; m++) if (header.modules.get(m).dateCol === null) missingDateColumns++;
+        if (missingDateColumns) warnings.push('Algunas columnas «Fecha» no están presentes; esas devoluciones se muestran sin fecha.');
+        if (header.nameCol < 0) warnings.push('No se encontró la columna «Emprendimiento»; los proyectos se muestran sin nombre.');
+
+        for (let r = header.row + 1; r < rows.length; r++) {
+          const row = rows[r];
+          if (!row) continue;
+          const rowNumber = r + 1;
+          const name = header.nameCol >= 0 ? cellText(row[header.nameCol]).trim() : '';
+          const rawCuit = cellText(row[header.cuitCol]).trim();
+          const cuit = rawCuit.replace(/\D/g, '');
+          const feedback = [];
+          for (let m = 1; m <= 6; m++) {
+            const info = header.modules.get(m);
+            const text = cellText(row[info.col]).replace(/\r\n?/g, '\n').trim();
+            if (!text) continue;
+            const date = readDate(info.dateCol === null ? null : row[info.dateCol], date1904);
+            feedback.push({ module: m, status: detectStatus(text), text, date: date.date, dateText: date.dateText });
+          }
+          if (!rawCuit && !name && feedback.length === 0) continue;
+          if (!rawCuit) {
+            if (feedback.length > 0) throw new XlsxError('La fila ' + rowNumber + ' tiene devoluciones pero no tiene CUIT. Completalo antes de cargar el archivo.');
+            warnings.push('Se omitió la fila ' + rowNumber + ' porque no tiene CUIT.');
+            continue;
+          }
+          if (cuit.length !== 11) throw new XlsxError('El CUIT de la fila ' + rowNumber + ' no tiene 11 números. Revisalo en el Excel.');
+          if (seen.has(cuit)) throw new XlsxError('Hay más de un proyecto con el mismo CUIT en las filas ' + seen.get(cuit) + ' y ' + rowNumber + '. Dejá un solo registro por CUIT.');
+          seen.set(cuit, rowNumber);
+          feedback.sort((a, b) => a.module - b.module);
+          projects.push({ name: name || 'Proyecto sin nombre', cuit, feedback });
+        }
+        if (!projects.length) throw new XlsxError('El Excel no tiene proyectos con CUIT para cargar.');
+        return { schema: 1, sourceName: file.name, savedAt: new Date().toISOString(), warnings, projects };
+      } catch (error) {
+        if (error instanceof XlsxError) throw error;
+        console.error('Error al leer el Excel:', error);
+        throw new XlsxError('No pudimos leer el archivo. Verificá que sea un Excel .xlsx válido y que no esté dañado.');
+      }
+    }
+
+    // ---------------------------------------------------------------------
+    // Estado, persistencia local y exportación del HTML actualizado
+    // ---------------------------------------------------------------------
+    function loadStoredDataset() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return null;
+        const data = JSON.parse(raw);
+        return isValidDataset(data) ? data : null;
+      } catch (_) { return null; }
+    }
+    function persistDataset(data) {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); return true; }
+      catch (_) { return false; }
+    }
+    function safeJson(value) {
+      const chars = { '<': '\\u003c', '>': '\\u003e', '&': '\\u0026', '\u2028': '\\u2028', '\u2029': '\\u2029' };
+      return JSON.stringify(value).replace(/[<>&\u2028\u2029]/g, (ch) => chars[ch]);
+    }
+    function replaceSnapshot(html, data) {
+      const start = html.indexOf(DATA_START);
+      if (start < 0) throw new Error('No se encontró el bloque de datos incrustado.');
+      const contentStart = start + DATA_START.length;
+      const end = html.indexOf('<\/script>', contentStart);
+      if (end < 0) throw new Error('El bloque de datos incrustado está incompleto.');
+      return html.slice(0, contentStart) + safeJson(data) + html.slice(end);
+    }
+    function downloadBlob(filename, content, mime, withBom) {
+      const parts = withBom ? ['\ufeff', content] : [content];
+      const blob = new Blob(parts, { type: mime });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      link.rel = 'noopener';
+      link.style.display = 'none';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+    }
+    function exportUpdatedPage() {
+      if (busy) return;
+      try {
+        const updated = Object.assign({}, dataset, { savedAt: new Date().toISOString() });
+        const html = replaceSnapshot(ORIGINAL_HTML, updated);
+        downloadBlob('index.html', html, 'text/html;charset=utf-8', false);
+        setImportStatus('success', 'Página actualizada descargada. Reemplazá el index.html que publicás o compartís para llevar estos datos.');
+      } catch (error) {
+        console.error(error);
+        setImportStatus('error', 'No pudimos generar la página actualizada. Probá nuevamente.');
+      }
+    }
+
+    // ---------------------------------------------------------------------
+    // Descargas de devoluciones
+    // ---------------------------------------------------------------------
+    function fileSlug(value) {
+      return String(value || 'Proyecto').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .replace(/[<>:"/\\|?*\u0000-\u001f]/g, '').replace(/\s+/g, '_').replace(/[._ ]+$/g, '').slice(0, 64) || 'Proyecto';
+    }
+    function dateLine(feedback) {
+      return feedback.dateText || 'Fecha no informada en el Excel';
+    }
+    function singleFeedbackText(project, feedback) {
+      const lines = [
+        'DEVOLUCIÓN DE CAPACITACIÓN',
+        '============================================================',
+        'Emprendimiento: ' + project.name,
+        'CUIT/CUIL: ' + formatCuit(project.cuit),
+        'Módulo: ' + feedback.module,
+        'Estado: ' + feedback.status,
+        'Fecha de devolución: ' + dateLine(feedback),
+        '============================================================',
+        '',
+        feedback.text,
+        ''
+      ];
+      return lines.join('\n');
+    }
+    function allFeedbackText(project) {
+      const lines = [
+        'DEVOLUCIONES DE CAPACITACIÓN',
+        '============================================================',
+        'Emprendimiento: ' + project.name,
+        'CUIT/CUIL: ' + formatCuit(project.cuit),
+        'Módulos con devolución: ' + project.feedback.map((f) => f.module).join(', '),
+        '============================================================'
+      ];
+      for (const feedback of project.feedback) {
+        lines.push('', 'MÓDULO ' + feedback.module + ' — ' + feedback.status, 'Fecha de devolución: ' + dateLine(feedback),
+          '------------------------------------------------------------', '', feedback.text, '');
+      }
+      return lines.join('\n');
+    }
+    function saveFeedback(project, feedback) {
+      const text = singleFeedbackText(project, feedback).replace(/\r?\n/g, '\r\n');
+      downloadBlob('Devolucion_M' + feedback.module + '_' + fileSlug(project.name) + '.txt', text, 'text/plain;charset=utf-8', true);
+    }
+    function saveAllFeedback(project) {
+      const text = allFeedbackText(project).replace(/\r?\n/g, '\r\n');
+      downloadBlob('Devoluciones_' + fileSlug(project.name) + '.txt', text, 'text/plain;charset=utf-8', true);
+    }
+
+    // ---------------------------------------------------------------------
+    // Vistas de consulta
+    // ---------------------------------------------------------------------
+    function clearError() {
+      els.error.hidden = true;
+      els.error.textContent = '';
+      els.control.classList.remove('invalid');
+      els.input.removeAttribute('aria-invalid');
+    }
+    function showError(message) {
+      els.error.textContent = message;
+      els.error.hidden = false;
+      els.control.classList.add('invalid');
+      els.input.setAttribute('aria-invalid', 'true');
+      els.input.focus();
+    }
+    function updateLandingStamp() {
+      const withFeedback = countWithFeedback(dataset);
+      const total = dataset.projects.length;
+      els.landingStamp.textContent = withFeedback
+        ? 'Datos disponibles: ' + withFeedback + ' proyectos con devoluciones · actualizado ' + formatSavedAt(dataset.savedAt)
+        : 'Todavía no hay devoluciones cargadas · ' + total + ' proyectos registrados.';
+    }
+    function resetToSearch(options = {}) {
+      activeCuit = null;
+      setVisible('search');
+      document.title = 'Devoluciones de capacitaciones · MiPre';
+      if (options.clear) { els.input.value = ''; clearError(); }
+      if (options.focus !== false) setTimeout(() => els.input.focus(), 0);
+      scrollTop();
+    }
+    function showRegisteredWithoutFeedback(project) {
+      activeCuit = project.cuit;
+      els.emptyTitle.textContent = project.name;
+      els.emptyCuit.textContent = 'CUIT ' + formatCuit(project.cuit);
+      setVisible('empty');
+      document.title = project.name + ' · Devoluciones MiPre';
+      scrollTop();
+      setTimeout(() => els.emptyTitle.focus({ preventScroll: true }), 0);
+    }
+
+    function headingWithIcon(label, iconName) {
+      const h = document.createElement('h3');
+      const bubble = document.createElement('span');
+      bubble.className = 'section-icon';
+      bubble.innerHTML = ICONS[iconName];
+      bubble.setAttribute('aria-hidden', 'true');
+      h.appendChild(bubble);
+      h.appendChild(document.createTextNode(label));
+      return h;
+    }
+    function renderFeedbackBody(text) {
+      const body = document.createElement('div');
+      body.className = 'feedback-body';
+      let lines = String(text || '').replace(/\r\n?/g, '\n').split('\n');
+      const firstContent = lines.findIndex((line) => line.trim());
+      if (firstContent >= 0 && /^(?:no\s+)?aprobad[oa]\b/i.test(lines[firstContent].trim())) lines.splice(firstContent, 1);
+      let current = body;
+      let list = null;
+      for (const rawLine of lines) {
+        const line = rawLine.trim();
+        if (!line) { list = null; continue; }
+        const sectionMatch = line.match(/^(Lo logrado|Para revisar)(?:\s*\(([^)]+)\))?\s*:\s*(.*)$/i);
+        if (sectionMatch) {
+          list = null;
+          const isReview = /^para revisar/i.test(sectionMatch[1]);
+          const section = document.createElement('section');
+          section.className = 'feedback-section ' + (isReview ? 'section-review' : 'section-good');
+          const h = headingWithIcon(sectionMatch[1], isReview ? 'review' : 'good');
+          h.style.textTransform = 'none';
+          h.style.letterSpacing = '0.01em';
+          h.style.fontSize = '.98rem';
+          if (sectionMatch[2]) {
+            const flag = document.createElement('span');
+            flag.className = 'flag-important';
+            flag.textContent = sectionMatch[2];
+            h.appendChild(flag);
+          }
+          section.appendChild(h);
+          if (sectionMatch[3]) {
+            const intro = document.createElement('p');
+            intro.textContent = sectionMatch[3];
+            section.appendChild(intro);
+          }
+          body.appendChild(section);
+          current = section;
+          continue;
+        }
+        const bulletMatch = line.match(/^(?:[•●▪◦‣]|[-–—])\s+(.*)$/);
+        if (bulletMatch) {
+          if (!list) {
+            list = document.createElement('ul');
+            current.appendChild(list);
+          }
+          const item = document.createElement('li');
+          item.textContent = bulletMatch[1];
+          list.appendChild(item);
+        } else {
+          list = null;
+          const p = document.createElement('p');
+          p.textContent = line;
+          current.appendChild(p);
+        }
+      }
+      return body;
+    }
+    function feedbackCard(project, feedback) {
+      const category = statusCategory(feedback.status);
+      const card = document.createElement('article');
+      card.className = 'feedback-card';
+      const headingId = 'module-' + feedback.module + '-title';
+      card.setAttribute('aria-labelledby', headingId);
+
+      const head = document.createElement('header');
+      head.className = 'feedback-head';
+      const info = document.createElement('div');
+      const titleRow = document.createElement('div');
+      titleRow.className = 'title-row';
+      const title = document.createElement('h2');
+      title.className = 'module-title';
+      title.id = headingId;
+      title.textContent = 'Módulo ' + feedback.module;
+      const badge = document.createElement('span');
+      badge.className = 'status-badge status-' + (category === 'ok' ? 'ok' : category === 'review' ? 'review' : 'neutral');
+      badge.appendChild(icon(category === 'review' ? 'alert' : 'check'));
+      badge.appendChild(document.createTextNode(statusLabel(feedback.status)));
+      titleRow.appendChild(title);
+      titleRow.appendChild(badge);
+      info.appendChild(titleRow);
+
+      const dateLineEl = document.createElement('p');
+      dateLineEl.className = 'feedback-date' + (feedback.dateText ? '' : ' is-missing');
+      dateLineEl.appendChild(icon('calendar'));
+      const dateLabelEl = document.createElement('span');
+      dateLabelEl.textContent = 'Fecha de devolución:';
+      dateLineEl.appendChild(dateLabelEl);
+      const strong = document.createElement('strong');
+      if (feedback.dateText) {
+        if (feedback.date) {
+          const time = document.createElement('time');
+          time.dateTime = feedback.date;
+          time.textContent = feedback.dateText;
+          strong.appendChild(time);
+        } else strong.textContent = feedback.dateText;
+      } else strong.textContent = 'Sin fecha registrada en el Excel';
+      dateLineEl.appendChild(strong);
+      info.appendChild(dateLineEl);
+      head.appendChild(info);
+
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'btn btn-download';
+      button.title = 'Descargar en archivo de texto (.txt)';
+      button.setAttribute('aria-label', 'Descargar devolución del módulo ' + feedback.module + ' en archivo de texto');
+      button.appendChild(icon('download'));
+      button.appendChild(document.createTextNode('Descargar devolución'));
+      button.addEventListener('click', () => saveFeedback(project, feedback));
+      head.appendChild(button);
+
+      card.appendChild(head);
+      card.appendChild(renderFeedbackBody(feedback.text));
+      return card;
+    }
+    function showResults(project) {
+      activeCuit = project.cuit;
+      els.projectTitle.textContent = project.name;
+      els.projectCuit.textContent = 'CUIT ' + formatCuit(project.cuit);
+      const n = project.feedback.length;
+      els.feedbackCount.textContent = n === 1 ? '1 devolución disponible' : n + ' devoluciones disponibles';
+      els.list.replaceChildren();
+      for (const feedback of project.feedback) els.list.appendChild(feedbackCard(project, feedback));
+      const missing = project.feedback.filter((f) => !f.dateText);
+      els.datesNotice.hidden = missing.length === 0;
+      if (missing.length) {
+        if (missing.length === n) els.datesNoticeText.textContent = 'Las fechas de devolución todavía no están registradas en el Excel.';
+        else els.datesNoticeText.textContent = missing.length === 1 ? 'Una devolución todavía no tiene fecha registrada en el Excel.' : 'Algunas devoluciones todavía no tienen fecha registrada en el Excel.';
+      }
+      els.downloadAll.hidden = n <= 1;
+      els.resultsActions.hidden = n <= 1;
+      els.downloadAllLabel.textContent = 'Descargar todas las devoluciones (' + n + ')';
+      els.downloadAll.onclick = () => saveAllFeedback(project);
+      setVisible('results');
+      document.title = project.name + ' · Devoluciones MiPre';
+      scrollTop();
+      setTimeout(() => els.projectTitle.focus({ preventScroll: true }), 0);
+    }
+    function lookupAndShow(cuit) {
+      const project = dataset.projects.find((p) => p.cuit === cuit);
+      if (!project) {
+        showError('No encontramos devoluciones para ese CUIT. Revisá que esté bien escrito o consultá con el equipo.');
+        return false;
+      }
+      if (!Array.isArray(project.feedback) || project.feedback.length === 0) showRegisteredWithoutFeedback(project);
+      else showResults(project);
+      return true;
+    }
+    function refreshActiveView() {
+      if (activeCuit) {
+        const project = dataset.projects.find((p) => p.cuit === activeCuit);
+        if (!project) {
+          resetToSearch({ clear: false, focus: false });
+        } else if (!Array.isArray(project.feedback) || project.feedback.length === 0) showRegisteredWithoutFeedback(project);
+        else showResults(project);
+      }
+    }
+
+    // ---------------------------------------------------------------------
+    // Panel de actualización y eventos
+    // ---------------------------------------------------------------------
+    function setImportStatus(kind, message) {
+      els.importStatus.className = 'import-status' + (kind ? ' ' + kind : '');
+      els.importStatus.textContent = message;
+    }
+    function updateDataPanel() {
+      const withFeedback = countWithFeedback(dataset);
+      const totalFeedback = countFeedback(dataset);
+      els.counts.textContent = dataset.projects.length + ' proyectos registrados · ' + withFeedback + ' con devoluciones · ' + totalFeedback + ' devoluciones cargadas';
+      els.source.textContent = 'Copia de consulta de ' + (dataset.sourceName || 'la página') + ' · cargada el ' + formatSavedAt(dataset.savedAt);
+      const warnings = Array.isArray(dataset.warnings) ? dataset.warnings.slice() : [];
+      els.warning.hidden = warnings.length === 0;
+      els.warning.textContent = warnings.join(' ');
+    }
+    function setBusy(value) {
+      busy = value;
+      els.pickExcel.disabled = value;
+      els.exportPage.disabled = value;
+      els.dropzone.setAttribute('aria-busy', value ? 'true' : 'false');
+      if (value) els.dropzone.classList.remove('dragging');
+    }
+    function openDataDialog() {
+      updateDataPanel();
+      setImportStatus('', '');
+      if (!els.dialog.open) els.dialog.showModal();
+      document.body.classList.add('modal-open');
+    }
+    function closeDataDialog() {
+      if (els.dialog.open) els.dialog.close();
+    }
+    async function importExcelFile(file) {
+      if (busy || !file) return;
+      setBusy(true);
+      setImportStatus('loading', 'Leyendo el Excel…');
+      try {
+        const imported = await readWorkbook(file);
+        dataset = imported;
+        const saved = persistDataset(dataset);
+        const totalFb = countFeedback(dataset);
+        const withFb = countWithFeedback(dataset);
+        updateLandingStamp();
+        updateDataPanel();
+        refreshActiveView();
+        let message = 'Listo: ' + dataset.projects.length + ' proyectos, ' + withFb + ' con devoluciones (' + totalFb + ' en total).';
+        if (!saved) message += ' No se pudo guardar para próximas visitas; descargá la página actualizada para conservar los cambios.';
+        setImportStatus('success', message);
+      } catch (error) {
+        if (!(error instanceof XlsxError)) console.error('Actualización de Excel:', (error && error.stack) || String(error));
+        setImportStatus('error', error instanceof XlsxError ? error.message : 'No pudimos actualizar los datos. Probá nuevamente.');
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    els.form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const cuit = els.input.value.replace(/\D/g, '');
+      if (!cuit) { showError('Ingresá tu CUIT para consultar las devoluciones.'); return; }
+      if (cuit.length !== 11) { showError('El CUIT debe tener 11 números. Revisalo e intentá de nuevo.'); return; }
+      clearError();
+      lookupAndShow(cuit);
+    });
+    els.input.addEventListener('input', () => {
+      const digits = els.input.value.replace(/\D/g, '').slice(0, 11);
+      const formatted = formatCuit(digits);
+      if (els.input.value !== formatted) els.input.value = formatted;
+      if (!els.error.hidden) clearError();
+    });
+    $('home-link').addEventListener('click', () => resetToSearch({ clear: false, focus: false }));
+    document.querySelectorAll('[data-new-query]').forEach((button) => {
+      button.addEventListener('click', () => resetToSearch({ clear: false }));
+    });
+    els.openData.addEventListener('click', openDataDialog);
+    els.closeData.addEventListener('click', closeDataDialog);
+    els.dialog.addEventListener('close', () => document.body.classList.remove('modal-open'));
+    els.dialog.addEventListener('click', (event) => { if (event.target === els.dialog) closeDataDialog(); });
+    els.pickExcel.addEventListener('click', () => {
+      if (busy) return;
+      // Se limpia antes de abrir el selector para poder elegir de nuevo el mismo
+      // archivo. No se limpia durante la lectura: algunos navegadores invalidan
+      // el archivo elegido si el input cambia mientras se está leyendo.
+      els.excelInput.value = '';
+      els.excelInput.click();
+    });
+    els.excelInput.addEventListener('change', () => {
+      const file = els.excelInput.files && els.excelInput.files[0];
+      if (file) importExcelFile(file);
+    });
+    els.exportPage.addEventListener('click', exportUpdatedPage);
+    ['dragenter', 'dragover'].forEach((name) => {
+      els.dropzone.addEventListener(name, (event) => {
+        event.preventDefault();
+        if (event.dataTransfer) event.dataTransfer.dropEffect = 'copy';
+        if (!busy) els.dropzone.classList.add('dragging');
+      });
+    });
+    els.dropzone.addEventListener('dragleave', (event) => {
+      if (!els.dropzone.contains(event.relatedTarget)) els.dropzone.classList.remove('dragging');
+    });
+    els.dropzone.addEventListener('drop', (event) => {
+      event.preventDefault();
+      els.dropzone.classList.remove('dragging');
+      const file = event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files[0];
+      if (file) importExcelFile(file);
+    });
+    window.addEventListener('dragover', (event) => { if (event.dataTransfer && Array.from(event.dataTransfer.types || []).includes('Files')) event.preventDefault(); });
+    window.addEventListener('drop', (event) => {
+      if (event.target !== els.dropzone && !els.dropzone.contains(event.target) && event.dataTransfer && Array.from(event.dataTransfer.types || []).includes('Files')) event.preventDefault();
+    });
+
+    // ---------------------------------------------------------------------
+    // Inicio
+    // ---------------------------------------------------------------------
+    (function init() {
+      try {
+        dataset = JSON.parse($('datos-iniciales').textContent);
+        if (!isValidDataset(dataset)) throw new Error('Datos iniciales inválidos');
+      } catch (error) {
+        console.error(error);
+        dataset = { schema: 1, sourceName: '', savedAt: new Date().toISOString(), warnings: ['No se pudieron leer los datos iniciales. Actualizá el Excel.'], projects: [] };
+      }
+      const stored = loadStoredDataset();
+      if (stored && Date.parse(stored.savedAt) > Date.parse(dataset.savedAt)) dataset = stored;
+      updateLandingStamp();
+    })();
+  })();
+  </script>
+</body>
+</html>
